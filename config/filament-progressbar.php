@@ -27,6 +27,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Presets
+    |--------------------------------------------------------------------------
+    |
+    | Named bundles of options, applied with `->preset('name')` or the `preset`
+    | prop of the Blade component. The keys are fluent ProgressBar methods; an
+    | array value is spread as the method's arguments, `true` calls it without any.
+    |
+    */
+    'presets' => [
+        'ring' => ['circle' => true, 'strokeWidth' => 8, 'text' => ['{percent}%']],
+        'traffic-light' => ['gradient' => ['danger', 'success']],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Stroke width per shape
     |--------------------------------------------------------------------------
     |

@@ -3,57 +3,58 @@
 namespace ManojKiran\FilamentProgressbar\Concerns;
 
 use ManojKiran\FilamentProgressbar\Enums\ProgressBarEasing;
+use ManojKiran\FilamentProgressbar\ProgressBarControl;
 
 /**
  * Drive any rendered progress bar from a Livewire component (page, widget,
- * resource page...) by its id: `$this->animateProgressBar('upload', 75)`.
+ * resource page...) by its id: `$this->progressBar('upload')->animate(75)`.
+ * The older one-call helpers (`animateProgressBar()` and friends) stay.
  */
 trait ControlsProgressBars
 {
+    /**
+     * A chainable control for the bar with this id.
+     */
+    protected function progressBar(string $id): ProgressBarControl
+    {
+        return new ProgressBarControl(
+            $id,
+            fn (array $payload) => $this->dispatch('filament-progressbar', ...$payload),
+        );
+    }
+
     public function animateProgressBar(string $id, float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null): void
     {
-        $this->dispatchProgressBarAction($id, 'animate', [
-            'value' => $value,
-            'duration' => $duration,
-            'easing' => $easing instanceof ProgressBarEasing ? $easing->value : $easing,
-        ]);
+        $this->progressBar($id)->animate($value, $duration, $easing);
     }
 
     public function setProgressBar(string $id, float|int $value): void
     {
-        $this->dispatchProgressBarAction($id, 'set', ['value' => $value]);
+        $this->progressBar($id)->set($value);
     }
 
     public function resetProgressBar(string $id): void
     {
-        $this->dispatchProgressBarAction($id, 'reset');
+        $this->progressBar($id)->reset();
     }
 
     public function stopProgressBar(string $id): void
     {
-        $this->dispatchProgressBarAction($id, 'stop');
+        $this->progressBar($id)->stop();
     }
 
     public function pauseProgressBar(string $id): void
     {
-        $this->dispatchProgressBarAction($id, 'pause');
+        $this->progressBar($id)->pause();
     }
 
     public function resumeProgressBar(string $id): void
     {
-        $this->dispatchProgressBarAction($id, 'resume');
+        $this->progressBar($id)->resume();
     }
 
     public function setProgressBarText(string $id, string $text): void
     {
-        $this->dispatchProgressBarAction($id, 'text', ['text' => $text]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $payload
-     */
-    protected function dispatchProgressBarAction(string $id, string $action, array $payload = []): void
-    {
-        $this->dispatch('filament-progressbar', ...['id' => $id, 'action' => $action, ...$payload]);
+        $this->progressBar($id)->text($text);
     }
 }

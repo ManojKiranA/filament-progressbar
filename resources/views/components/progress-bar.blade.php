@@ -1,12 +1,40 @@
+{{--
+    Either pass a built bar:   <x-filament-progressbar::progress-bar :bar="$bar" />
+    or describe it in place:   <x-filament-progressbar::progress-bar :value="72" shape="circle" color="success" preset="ring" :options="['range' => [0, 10]]" />
+--}}
 @props([
-    'bar',
+    'bar' => null,
     'stateBinding' => null,
+    'value' => null,
+    'shape' => null,
+    'preset' => null,
+    'color' => null,
+    'min' => null,
+    'max' => null,
+    'label' => null,
+    'options' => [],
 ])
 
 @php
     use Filament\Support\Facades\FilamentAsset;
     use Illuminate\Support\Js;
     use ManojKiran\FilamentProgressbar\FilamentProgressbarServiceProvider;
+    use ManojKiran\FilamentProgressbar\ProgressBar;
+
+    if (! $bar instanceof ProgressBar) {
+        $bar = ProgressBar::make();
+
+        $preset !== null && $bar->preset($preset);
+        $shape !== null && $bar->shape($shape);
+        $color !== null && $bar->color($color);
+        $min !== null && $bar->min($min);
+        $max !== null && $bar->max($max);
+        $label !== null && $bar->label($label);
+
+        $bar->with($options);
+
+        $value !== null && $bar->value($value);
+    }
 
     $config = $bar->toArray();
 
