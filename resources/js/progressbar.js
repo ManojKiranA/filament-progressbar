@@ -42,6 +42,17 @@ const isDark = () => document.documentElement.classList.contains('dark')
 
 const clamp = (number, min, max) => Math.min(Math.max(number, min), max)
 
+/** Mirrors the defaults of PHP `ProgressBar::text()`, for `update({ text: {...} })` on a bar that had none. */
+const defaultTextConfig = {
+    template: '{percent}%',
+    precision: 0,
+    className: 'fi-progressbar-text',
+    style: null,
+    followColor: false,
+    autoStyleContainer: true,
+    alignToBottom: true,
+}
+
 const pickColor = (color) => {
     if (color && typeof color === 'object') {
         return (isDark() ? color.dark : color.light) ?? color.light ?? color.dark ?? null
@@ -137,6 +148,8 @@ export default function progressBarComponent({ config, state = undefined }) {
     let currentValue = config.value
     let animating = false
     let registered = null
+    let textOverride = null
+    const listeners = {}
 
     const toFraction = (value) => {
         const span = config.max - config.min
@@ -156,6 +169,8 @@ export default function progressBarComponent({ config, state = undefined }) {
         init() {
             registered = this
             registry.set(config.id, registered)
+            waiting.get(config.id)?.forEach((resolve) => resolve(registered))
+            waiting.delete(config.id)
 
             this.mount(config.animateOnLoad ? toFraction(config.from ?? config.min) : toFraction(this.readValue()))
 
@@ -332,13 +347,15 @@ export default function progressBarComponent({ config, state = undefined }) {
             }
 
             const value = fromFraction(fraction)
-            const text = renderTemplate(config.text.template, {
-                percent: formatNumber(fraction * 100, config.text.precision),
-                value: formatNumber(value, config.text.precision),
-                min: formatNumber(config.min, config.text.precision),
-                max: formatNumber(config.max, config.text.precision),
-                raw: String(value),
-            })
+            const text =
+                textOverride ??
+                renderTemplate(config.text.template, {
+                    percent: formatNumber(fraction * 100, config.text.precision),
+                    value: formatNumber(value, config.text.precision),
+                    min: formatNumber(config.min, config.text.precision),
+                    max: formatNumber(config.max, config.text.precision),
+                    raw: String(value),
+                })
 
             if (!bar.text && typeof bar.setText === 'function') {
                 bar.setText(text)
@@ -399,23 +416,23 @@ export default function progressBarComponent({ config, state = undefined }) {
                 this.emitChange(value)
 
                 if (fraction >= 1) {
-                    this.$el.dispatchEvent(
-                        new CustomEvent(COMPLETE_EVENT, {
-                            bubbles: true,
-                            detail: { id: config.id, value },
-                        }),
-                    )
+                    this.emit('complete', { id: config.id, value })
                 }
             })
         },
 
         emitChange(value) {
-            this.$el.dispatchEvent(
-                new CustomEvent(CHANGE_EVENT, {
-                    bubbles: true,
-                    detail: { id: config.id, value, fraction: toFraction(value) },
-                }),
-            )
+            this.emit('change', { id: config.id, value, fraction: toFraction(value) })
+        },
+
+        /**
+         * Notifies `.on()` listeners and dispatches the bubbling DOM event
+         * (`filament-progressbar:change` / `filament-progressbar:complete`).
+         */
+        emit(name, detail) {
+            listeners[name]?.forEach((callback) => callback(detail, this))
+
+            this.$el.dispatchEvent(new CustomEvent(`filament-progressbar:${name}`, { bubbles: true, detail }))
         },
 
         whenVisible(callback) {
@@ -474,53 +491,216 @@ export default function progressBarComponent({ config, state = undefined }) {
             })
         },
 
+        /** Runs one action sent from PHP (`ProgressBarControl`) or `FilamentProgressbar.dispatch()`. */
         runAction({ action = 'animate', value, duration = null, easing = null, text = null }) {
             switch (action) {
                 case 'set':
-                    this.goTo(value, { animate: false })
+                    this.set(value)
                     break
                 case 'animate':
-                    this.goTo(value, { animate: true, duration, easing })
+                    this.animate(value, { duration, easing })
                     break
                 case 'reset':
-                    this.goTo(config.min, { animate: false })
+                    this.reset()
                     break
                 case 'stop':
-                    bar?.stop?.()
+                    this.stop()
                     break
                 case 'pause':
-                    bar?.pause?.()
+                    this.pause()
                     break
                 case 'resume':
-                    bar?.resume?.()
+                    this.resume()
                     break
                 case 'text':
-                    bar?.setText?.(text)
+                    this.setText(text)
                     break
             }
         },
 
-        /** Public JS API: `window.FilamentProgressbar.get('id').animate(75)` */
+        /*
+         * Public fluent API: `FilamentProgressbar.get('id').set(0).animate(80).on('complete', done)`.
+         * Every method that changes the bar returns the bar, so calls chain.
+         */
+
+        /** Animate to `value` (in the min..max range). Options: `duration`, `easing`. */
         animate(value, options = {}) {
-            this.goTo(value, { animate: true, ...options })
+            this.goTo(value, { animate: true, duration: options.duration ?? null, easing: options.easing ?? null })
+
+            return this
         },
 
+        /** Jump to `value` without animating. */
         set(value) {
             this.goTo(value, { animate: false })
+
+            return this
         },
 
+        /** Animate up or down by `amount` from where the bar is heading. */
+        increment(amount = 1, options = {}) {
+            return this.animate(clamp(currentValue + amount, config.min, config.max), options)
+        },
+
+        decrement(amount = 1, options = {}) {
+            return this.increment(-amount, options)
+        },
+
+        /** Back to the minimum, without animation. */
+        reset() {
+            return this.set(config.min)
+        },
+
+        stop() {
+            bar?.stop?.()
+            animating = false
+
+            return this
+        },
+
+        pause() {
+            bar?.pause?.()
+
+            return this
+        },
+
+        resume() {
+            bar?.resume?.()
+
+            return this
+        },
+
+        /** Show a literal label until `setText(null)`; pass nothing to go back to the template. */
+        setText(text = null) {
+            textOverride = text
+            this.renderText(currentFraction, null)
+
+            return this
+        },
+
+        /**
+         * Change the bar's configuration after it was rendered, e.g.
+         * `.update({ max: 500, color: 'danger', text: { template: '{value} MB' } })`.
+         * Colours accept Filament colour names only if PHP resolved them; use CSS colours or
+         * `var(--danger-500)` here. The bar is rebuilt where it currently is.
+         */
+        update(changes = {}) {
+            const { text, ...rest } = changes
+
+            Object.assign(config, rest)
+
+            if (text === null || text === false) {
+                config.text = null
+            } else if (text) {
+                config.text = { ...(config.text ?? defaultTextConfig), ...text }
+            }
+
+            const fraction = toFraction(currentValue)
+
+            this.unmount()
+            this.mount(fraction)
+
+            return this
+        },
+
+        setColor(color) {
+            return this.update({ color })
+        },
+
+        /** Listen to `change` (every move) or `complete` (reached the maximum). */
+        on(name, callback) {
+            ;(listeners[name] ??= new Set()).add(callback)
+
+            return this
+        },
+
+        off(name, callback) {
+            listeners[name]?.delete(callback)
+
+            return this
+        },
+
+        once(name, callback) {
+            const wrapper = (...args) => {
+                this.off(name, wrapper)
+                callback(...args)
+            }
+
+            return this.on(name, wrapper)
+        },
+
+        /** A Promise that resolves with the event detail the next time `name` fires. */
+        when(name = 'complete') {
+            return new Promise((resolve) => this.once(name, resolve))
+        },
+
+        /** The current value in the min..max range (where an animation is heading). */
         value() {
             return fromFraction(currentFraction)
         },
 
+        /** The current fraction, 0..1. */
+        fraction() {
+            return currentFraction
+        },
+
+        id() {
+            return config.id
+        },
+
+        /** The underlying progressbar.js instance, for anything not covered here. */
         instance() {
             return bar
         },
     }
 }
 
+/**
+ * Bars load lazily (Filament's `x-load`), so a bar may not exist yet when your
+ * script runs. `whenReady` waits for it.
+ */
+const waiting = new Map()
+
+const whenReady = (id) =>
+    registry.has(id)
+        ? Promise.resolve(registry.get(id))
+        : new Promise((resolve) => {
+              const queue = waiting.get(id) ?? []
+
+              queue.push(resolve)
+              waiting.set(id, queue)
+          })
+
 window.FilamentProgressbar = {
+    /** The bar with this id, or null when it is not on the page (yet). */
     get: (id) => registry.get(id) ?? null,
+
+    /** Resolves with the bar as soon as it exists. */
+    whenReady,
+
     all: () => Object.fromEntries(registry),
+
+    /** Shortcuts that wait for the bar: `FilamentProgressbar.animate('upload', 80)`. */
+    animate: (id, value, options) => whenReady(id).then((bar) => bar.animate(value, options)),
+    set: (id, value) => whenReady(id).then((bar) => bar.set(value)),
+    reset: (id) => whenReady(id).then((bar) => bar.reset()),
+
     dispatch: (detail) => window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail })),
+}
+
+/**
+ * `$progressbar('upload')` (or `$progressbar()` inside a bar) in any Alpine expression.
+ */
+const registerMagic = () => {
+    window.Alpine?.magic('progressbar', (el) => (id) => {
+        const target = id ?? el.closest('[data-progressbar-id]')?.dataset.progressbarId
+
+        return registry.get(target) ?? null
+    })
+}
+
+if (window.Alpine) {
+    registerMagic()
+} else {
+    document.addEventListener('alpine:init', registerMagic)
 }

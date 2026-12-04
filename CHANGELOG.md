@@ -19,6 +19,14 @@ All notable changes to this project are documented here. The format follows
 - `{constructor}` and similar words in a text template are left as they are.
 
 ### Added
+- A fluent JavaScript API. `FilamentProgressbar.get('id')` returns a bar whose methods chain:
+  `.set()`, `.animate()`, `.increment()`, `.decrement()`, `.reset()`, `.stop()`, `.pause()`, `.resume()`,
+  `.setText()`, `.setColor()` and `.update({ max, color, text, ... })` (change a bar after it was rendered),
+  plus `.on()`, `.once()`, `.off()` and `.when('complete')` (a Promise) for the `change` and `complete` events.
+- `FilamentProgressbar.whenReady('id')` waits for a bar that has not loaded yet, and shortcuts such as
+  `FilamentProgressbar.animate('id', 80)` use it. The `$progressbar('id')` Alpine magic reaches a bar from any
+  Alpine expression (`$progressbar()` inside a bar).
+- JavaScript tests (`npm test`, Vitest and jsdom). The build now needs esbuild 0.28.
 - `ProgressBar::with([...])` configures a bar from an array, and `preset('name')` applies a bundle from the new
   `presets` key in `config/filament-progressbar.php` (republish the config to get it; two examples are included).
 - The Blade component can describe a bar in place: `<x-filament-progressbar::progress-bar :value="72" shape="circle" color="success" preset="ring" />`
