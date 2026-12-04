@@ -7,4 +7,5 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Support for Filament 4 and Filament 5 (`filament/filament ^4.0 || ^5.0`).
 - Development tooling: Pest, Orchestra Testbench and Pint.
