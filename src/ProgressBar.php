@@ -58,6 +58,11 @@ class ProgressBar implements Htmlable
 
     protected ?bool $animateOnVisible = null;
 
+    /** Master switch. `false` wins over every other animation setting, whatever the call order. */
+    protected ?bool $animated = null;
+
+    protected ?string $label = null;
+
     /** @var array<string, string|int|null>|null */
     protected ?array $svgStyle = null;
 
@@ -303,14 +308,24 @@ class ProgressBar implements Htmlable
      */
     public function animated(bool $condition = true): static
     {
-        $this->animateOnLoad = $condition;
-        $this->animateOnUpdate = $condition;
-
-        if (! $condition) {
-            $this->duration = 0;
-        }
+        $this->animated = $condition;
 
         return $this;
+    }
+
+    /**
+     * Accessible name of the bar (`aria-label`).
+     */
+    public function label(?string $label): static
+    {
+        $this->label = $label;
+
+        return $this;
+    }
+
+    public function getLabel(): ?string
+    {
+        return $this->label;
     }
 
     /**
@@ -465,9 +480,9 @@ class ProgressBar implements Htmlable
             'easing' => $this->easing instanceof ProgressBarEasing
                 ? $this->easing->value
                 : ($this->easing ?? ($defaults['easing'] ?? ProgressBarEasing::EaseInOutCubic->value)),
-            'duration' => $this->duration ?? ($defaults['duration'] ?? 800),
-            'animateOnLoad' => $this->animateOnLoad ?? ($defaults['animate_on_load'] ?? true),
-            'animateOnUpdate' => $this->animateOnUpdate ?? ($defaults['animate_on_update'] ?? true),
+            'duration' => $this->animated === false ? 0 : ($this->duration ?? ($defaults['duration'] ?? 800)),
+            'animateOnLoad' => $this->animated === false ? false : ($this->animateOnLoad ?? ($defaults['animate_on_load'] ?? true)),
+            'animateOnUpdate' => $this->animated === false ? false : ($this->animateOnUpdate ?? ($defaults['animate_on_update'] ?? true)),
             'animateOnVisible' => $this->animateOnVisible ?? ($defaults['animate_on_visible'] ?? true),
             'svgStyle' => $this->svgStyle,
             'text' => $this->resolveText(),

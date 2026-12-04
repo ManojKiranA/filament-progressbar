@@ -18,5 +18,5 @@ done
 cd "$work"
 sed -i 's#"filament/filament": "[^"]*"#"filament/filament": "^4.0"#' composer.json
 composer update --no-interaction --no-progress --prefer-stable
-composer show filament/filament | grep -E '^versions'
+grep -A1 '"name": "filament/filament"' composer.lock | grep version
 vendor/bin/pest --compact

@@ -7,8 +7,9 @@
     <x-filament::section
         :heading="$this->getHeading()"
         :description="$this->getDescription()"
-        :attributes="new \Illuminate\View\ComponentAttributeBag($pollingInterval ? ['wire:poll.' . $pollingInterval => ''] : [])"
     >
-        <x-filament-progressbar::progress-bar :bar="$bar" />
+        <div @if ($pollingInterval) wire:poll.{{ $pollingInterval }} @endif>
+            <x-filament-progressbar::progress-bar :bar="$bar" />
+        </div>
     </x-filament::section>
 </x-filament-widgets::widget>

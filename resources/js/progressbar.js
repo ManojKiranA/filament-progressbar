@@ -91,7 +91,8 @@ const formatNumber = (number, precision) =>
         maximumFractionDigits: precision,
     })
 
-const renderTemplate = (template, vars) => template.replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match)
+const renderTemplate = (template, vars) =>
+    template.replace(/\{(\w+)\}/g, (match, key) => (Object.hasOwn(vars, key) ? vars[key] : match))
 
 const buildPathSvg = (container, config, options) => {
     const namespace = 'http://www.w3.org/2000/svg'
@@ -134,6 +135,8 @@ export default function progressBarComponent({ config, state = undefined }) {
     let visibilityObserver = null
     let currentFraction = 0
     let currentValue = config.value
+    let animating = false
+    let registered = null
 
     const toFraction = (value) => {
         const span = config.max - config.min
@@ -151,7 +154,8 @@ export default function progressBarComponent({ config, state = undefined }) {
         state,
 
         init() {
-            registry.set(config.id, this)
+            registered = this
+            registry.set(config.id, registered)
 
             this.mount(config.animateOnLoad ? toFraction(config.from ?? config.min) : toFraction(this.readValue()))
 
@@ -172,7 +176,12 @@ export default function progressBarComponent({ config, state = undefined }) {
         destroy() {
             isDestroyed = true
 
-            registry.delete(config.id)
+            // A re-render can register the new bar before the old one is destroyed:
+            // only remove the entry if it is still ours.
+            if (registry.get(config.id) === registered) {
+                registry.delete(config.id)
+            }
+
             attributeObserver?.disconnect()
             unsubscribeFromTheme?.()
             visibilityObserver?.disconnect()
@@ -300,8 +309,6 @@ export default function progressBarComponent({ config, state = undefined }) {
             currentFraction = initialFraction
             bar.set(initialFraction)
             this.renderText(initialFraction, null)
-
-            this.emitChange(fromFraction(initialFraction))
         },
 
         unmount() {
@@ -362,6 +369,8 @@ export default function progressBarComponent({ config, state = undefined }) {
             currentValue = value
 
             bar.stop?.()
+            animating = false
+            this.$el.setAttribute('aria-valuenow', value)
 
             if (!animate || (duration ?? config.duration) <= 0) {
                 currentFraction = fraction
@@ -371,6 +380,8 @@ export default function progressBarComponent({ config, state = undefined }) {
 
                 return
             }
+
+            animating = true
 
             const animationOptions = {
                 duration: duration ?? config.duration,
@@ -384,6 +395,7 @@ export default function progressBarComponent({ config, state = undefined }) {
                     return
                 }
 
+                animating = false
                 this.emitChange(value)
 
                 if (fraction >= 1) {
@@ -448,10 +460,17 @@ export default function progressBarComponent({ config, state = undefined }) {
                     return
                 }
 
-                const fraction = currentFraction
+                // Re-create the bar for the new colours where it is right now, and finish
+                // an animation that was still running instead of jumping to its end.
+                const wasAnimating = animating
+                const fraction = wasAnimating && typeof bar?.value === 'function' ? bar.value() : currentFraction
 
                 this.unmount()
                 this.mount(fraction)
+
+                if (wasAnimating) {
+                    this.goTo(currentValue, { animate: true })
+                }
             })
         },
 

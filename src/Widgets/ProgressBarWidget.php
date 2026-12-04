@@ -9,7 +9,8 @@ use ManojKiran\FilamentProgressbar\ProgressBar;
 /**
  * Dashboard widget showing one {@see ProgressBar}. Extend it and implement
  * {@see self::getProgressBar()}; the bar re-animates whenever Livewire
- * refreshes the widget (set `$pollingInterval` to refresh automatically).
+ * refreshes the widget (override {@see self::getPollingInterval()} to refresh
+ * automatically, for example `return '5s';`).
  */
 abstract class ProgressBarWidget extends Widget
 {
@@ -17,8 +18,6 @@ abstract class ProgressBarWidget extends Widget
      * @var view-string
      */
     protected string $view = 'filament-progressbar::widgets.progress-bar-widget';
-
-    protected ?string $pollingInterval = null;
 
     abstract public function getProgressBar(): ProgressBar;
 
@@ -34,6 +33,6 @@ abstract class ProgressBarWidget extends Widget
 
     public function getPollingInterval(): ?string
     {
-        return $this->pollingInterval;
+        return null;
     }
 }

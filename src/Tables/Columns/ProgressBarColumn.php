@@ -21,7 +21,7 @@ class ProgressBarColumn extends Column implements HasEmbeddedView
         }
 
         return view('filament-progressbar::components.progress-bar', [
-            'bar' => $this->getProgressBar(),
+            'bar' => $this->buildProgressBar($state),
             'attributes' => $this->getExtraAttributeBag()->class(['fi-ta-progressbar']),
         ])->render();
     }
