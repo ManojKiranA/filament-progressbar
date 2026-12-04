@@ -3,6 +3,7 @@
 namespace ManojKiran\FilamentProgressbar\Concerns;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use ManojKiran\FilamentProgressbar\Enums\ProgressBarEasing;
 use ManojKiran\FilamentProgressbar\Enums\ProgressBarShape;
 use ManojKiran\FilamentProgressbar\ProgressBar;
@@ -202,18 +203,56 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('id', [$id]);
     }
 
+    public function barLabel(string|Closure|null $label): static
+    {
+        return $this->recordProgressBarCall('label', [$label]);
+    }
+
+    /**
+     * Builds the bar from the recorded calls. A caller that already holds the
+     * state passes it in, so it is not resolved twice per render.
+     */
     protected function buildProgressBar(float|int|string|null $value): ProgressBar
     {
-        $bar = ProgressBar::make();
+        $bar = ProgressBar::make($this->getDefaultProgressBarId());
 
         foreach ($this->progressBarCalls as [$method, $arguments]) {
-            $bar->{$method}(...array_map(
-                fn (mixed $argument): mixed => $argument instanceof Closure ? $this->evaluate($argument) : $argument,
-                $arguments,
-            ));
+            $bar->{$method}(...array_map($this->evaluateProgressBarArgument(...), $arguments));
         }
 
         return $bar->value($value);
+    }
+
+    /**
+     * Closures are resolved at any depth, so `barColor(['light' => fn () => ...])` works.
+     */
+    protected function evaluateProgressBarArgument(mixed $argument): mixed
+    {
+        if ($argument instanceof Closure) {
+            return $this->evaluate($argument);
+        }
+
+        if (is_array($argument)) {
+            return array_map($this->evaluateProgressBarArgument(...), $argument);
+        }
+
+        return $argument;
+    }
+
+    /**
+     * A stable id (same component and record give the same id on every render), so
+     * `FilamentProgressbar.get($id)` keeps working after Livewire re-renders. Set
+     * `barId()` to choose it yourself.
+     */
+    protected function getDefaultProgressBarId(): string
+    {
+        $record = method_exists($this, 'getRecord') ? $this->getRecord() : null;
+
+        $key = $record instanceof Model ? $record->getKey() : null;
+
+        $path = method_exists($this, 'getStatePath') ? $this->getStatePath() : $this->getName();
+
+        return 'progressbar-'.substr(md5(implode('|', [static::class, $path, (string) $key])), 0, 10);
     }
 
     public function getProgressBar(): ProgressBar

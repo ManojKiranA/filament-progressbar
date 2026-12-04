@@ -23,7 +23,7 @@ class ProgressBarEntry extends Entry implements HasEmbeddedView
         }
 
         $html = view('filament-progressbar::components.progress-bar', [
-            'bar' => $this->getProgressBar(),
+            'bar' => $this->buildProgressBar($state),
             'attributes' => $this->getExtraAttributeBag()->class(['fi-in-progressbar']),
         ])->render();
 
