@@ -1,0 +1,13 @@
+{
+    "name": "filament-progressbar",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "node bin/build.mjs",
+        "dev": "node bin/build.mjs --watch"
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0",
+        "progressbar.js": "^1.1.1"
+    }
+}

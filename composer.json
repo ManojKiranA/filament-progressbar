@@ -1,0 +1,25 @@
+{
+    "name": "manojkiran/filament-progressbar",
+    "description": "Animated SVG progress bars (line, circle, semicircle, square, custom path) for Filament v5, powered by progressbar.js and Alpine.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["filament", "laravel", "progressbar", "progressbar.js", "alpine", "livewire"],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ManojKiran\\FilamentProgressbar\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "ManojKiran\\FilamentProgressbar\\FilamentProgressbarServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
