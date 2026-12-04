@@ -18,7 +18,7 @@ class ProgressBarEntry extends Entry implements HasEmbeddedView
             $placeholder = $this->getPlaceholder();
 
             return $this->wrapEmbeddedHtml(
-                filled($placeholder) ? '<p class="fi-in-placeholder">' . e($placeholder) . '</p>' : '',
+                filled($placeholder) ? '<p class="fi-in-placeholder">'.e($placeholder).'</p>' : '',
             );
         }
 

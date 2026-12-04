@@ -22,12 +22,12 @@ abstract class ProgressBarWidget extends Widget
 
     abstract public function getProgressBar(): ProgressBar;
 
-    public function getHeading(): string | Htmlable | null
+    public function getHeading(): string|Htmlable|null
     {
         return null;
     }
 
-    public function getDescription(): string | Htmlable | null
+    public function getDescription(): string|Htmlable|null
     {
         return null;
     }

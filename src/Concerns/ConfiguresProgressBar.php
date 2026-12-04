@@ -33,7 +33,7 @@ trait ConfiguresProgressBar
         return $this;
     }
 
-    public function shape(ProgressBarShape | string | Closure $shape): static
+    public function shape(ProgressBarShape|string|Closure $shape): static
     {
         return $this->recordProgressBarCall('shape', [$shape]);
     }
@@ -58,22 +58,22 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('square', []);
     }
 
-    public function svgPath(string | Closure $d, string | Closure $viewBox = '0 0 100 100', string | Closure $lineCap = 'round'): static
+    public function svgPath(string|Closure $d, string|Closure $viewBox = '0 0 100 100', string|Closure $lineCap = 'round'): static
     {
         return $this->recordProgressBarCall('svgPath', [$d, $viewBox, $lineCap]);
     }
 
-    public function barMin(float | int | Closure $min): static
+    public function barMin(float|int|Closure $min): static
     {
         return $this->recordProgressBarCall('min', [$min]);
     }
 
-    public function barMax(float | int | Closure $max): static
+    public function barMax(float|int|Closure $max): static
     {
         return $this->recordProgressBarCall('max', [$max]);
     }
 
-    public function range(float | int | Closure $min, float | int | Closure $max): static
+    public function range(float|int|Closure $min, float|int|Closure $max): static
     {
         return $this->recordProgressBarCall('range', [$min, $max]);
     }
@@ -83,7 +83,7 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('fractional', []);
     }
 
-    public function startFrom(float | int | Closure | null $value): static
+    public function startFrom(float|int|Closure|null $value): static
     {
         return $this->recordProgressBarCall('startFrom', [$value]);
     }
@@ -92,7 +92,7 @@ trait ConfiguresProgressBar
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $color
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $dark
      */
-    public function barColor(array | string | Closure | null $color, array | string | Closure | null $dark = null): static
+    public function barColor(array|string|Closure|null $color, array|string|Closure|null $dark = null): static
     {
         return $this->recordProgressBarCall('color', [$color, $dark]);
     }
@@ -101,7 +101,7 @@ trait ConfiguresProgressBar
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $color
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $dark
      */
-    public function trailColor(array | string | Closure | null $color, array | string | Closure | null $dark = null): static
+    public function trailColor(array|string|Closure|null $color, array|string|Closure|null $dark = null): static
     {
         return $this->recordProgressBarCall('trailColor', [$color, $dark]);
     }
@@ -110,7 +110,7 @@ trait ConfiguresProgressBar
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $color
      * @param  array{light: string|null, dark: string|null}|string|Closure|null  $dark
      */
-    public function barFill(array | string | Closure | null $color, array | string | Closure | null $dark = null): static
+    public function barFill(array|string|Closure|null $color, array|string|Closure|null $dark = null): static
     {
         return $this->recordProgressBarCall('fill', [$color, $dark]);
     }
@@ -119,47 +119,47 @@ trait ConfiguresProgressBar
      * @param  array{light: string|null, dark: string|null}|string|Closure  $from
      * @param  array{light: string|null, dark: string|null}|string|Closure  $to
      */
-    public function gradient(array | string | Closure $from, array | string | Closure $to): static
+    public function gradient(array|string|Closure $from, array|string|Closure $to): static
     {
         return $this->recordProgressBarCall('gradient', [$from, $to]);
     }
 
-    public function strokeWidth(float | int | Closure $width): static
+    public function strokeWidth(float|int|Closure $width): static
     {
         return $this->recordProgressBarCall('strokeWidth', [$width]);
     }
 
-    public function trailWidth(float | int | Closure | null $width): static
+    public function trailWidth(float|int|Closure|null $width): static
     {
         return $this->recordProgressBarCall('trailWidth', [$width]);
     }
 
-    public function easing(ProgressBarEasing | string | Closure $easing): static
+    public function easing(ProgressBarEasing|string|Closure $easing): static
     {
         return $this->recordProgressBarCall('easing', [$easing]);
     }
 
-    public function duration(int | Closure $milliseconds): static
+    public function duration(int|Closure $milliseconds): static
     {
         return $this->recordProgressBarCall('duration', [$milliseconds]);
     }
 
-    public function animateOnLoad(bool | Closure $condition = true): static
+    public function animateOnLoad(bool|Closure $condition = true): static
     {
         return $this->recordProgressBarCall('animateOnLoad', [$condition]);
     }
 
-    public function animateOnUpdate(bool | Closure $condition = true): static
+    public function animateOnUpdate(bool|Closure $condition = true): static
     {
         return $this->recordProgressBarCall('animateOnUpdate', [$condition]);
     }
 
-    public function animateOnVisible(bool | Closure $condition = true): static
+    public function animateOnVisible(bool|Closure $condition = true): static
     {
         return $this->recordProgressBarCall('animateOnVisible', [$condition]);
     }
 
-    public function animated(bool | Closure $condition = true): static
+    public function animated(bool|Closure $condition = true): static
     {
         return $this->recordProgressBarCall('animated', [$condition]);
     }
@@ -168,13 +168,13 @@ trait ConfiguresProgressBar
      * @param  array<string, mixed>|Closure|null  $style
      */
     public function barText(
-        string | Closure $template = '{percent}%',
-        int | Closure $precision = 0,
-        bool | Closure | null $followColor = null,
-        array | Closure | null $style = null,
-        string | Closure $className = 'fi-progressbar-text',
-        bool | Closure $autoStyleContainer = true,
-        bool | Closure | null $alignToBottom = null,
+        string|Closure $template = '{percent}%',
+        int|Closure $precision = 0,
+        bool|Closure|null $followColor = null,
+        array|Closure|null $style = null,
+        string|Closure $className = 'fi-progressbar-text',
+        bool|Closure $autoStyleContainer = true,
+        bool|Closure|null $alignToBottom = null,
     ): static {
         return $this->recordProgressBarCall('text', [$template, $precision, $followColor, $style, $className, $autoStyleContainer, $alignToBottom]);
     }
@@ -187,22 +187,22 @@ trait ConfiguresProgressBar
     /**
      * @param  array<string, string|int|null>|Closure|null  $style
      */
-    public function svgStyle(array | Closure | null $style): static
+    public function svgStyle(array|Closure|null $style): static
     {
         return $this->recordProgressBarCall('svgStyle', [$style]);
     }
 
-    public function size(string | Closure | null $width = null, string | Closure | null $height = null): static
+    public function size(string|Closure|null $width = null, string|Closure|null $height = null): static
     {
         return $this->recordProgressBarCall('size', [$width, $height]);
     }
 
-    public function barId(string | Closure $id): static
+    public function barId(string|Closure $id): static
     {
         return $this->recordProgressBarCall('id', [$id]);
     }
 
-    protected function buildProgressBar(float | int | string | null $value): ProgressBar
+    protected function buildProgressBar(float|int|string|null $value): ProgressBar
     {
         $bar = ProgressBar::make();
 
