@@ -24,31 +24,31 @@ class ProgressBar implements Htmlable
 
     protected ProgressBarShape $shape = ProgressBarShape::Line;
 
-    protected float | int $value = 0;
+    protected float|int $value = 0;
 
-    protected float | int | null $min = null;
+    protected float|int|null $min = null;
 
-    protected float | int | null $max = null;
+    protected float|int|null $max = null;
 
-    protected float | int | null $startFrom = null;
-
-    /** @var array{light: string|null, dark: string|null}|string|null */
-    protected array | string | null $color = null;
+    protected float|int|null $startFrom = null;
 
     /** @var array{light: string|null, dark: string|null}|string|null */
-    protected array | string | null $trailColor = null;
+    protected array|string|null $color = null;
 
     /** @var array{light: string|null, dark: string|null}|string|null */
-    protected array | string | null $fill = null;
+    protected array|string|null $trailColor = null;
+
+    /** @var array{light: string|null, dark: string|null}|string|null */
+    protected array|string|null $fill = null;
 
     /** @var array{from: array{light: string|null, dark: string|null}|string, to: array{light: string|null, dark: string|null}|string}|null */
     protected ?array $gradient = null;
 
-    protected int | float | null $strokeWidth = null;
+    protected int|float|null $strokeWidth = null;
 
-    protected int | float | null $trailWidth = null;
+    protected int|float|null $trailWidth = null;
 
-    protected ProgressBarEasing | string | null $easing = null;
+    protected ProgressBarEasing|string|null $easing = null;
 
     protected ?int $duration = null;
 
@@ -78,7 +78,7 @@ class ProgressBar implements Htmlable
 
     final public function __construct(?string $id = null)
     {
-        $this->id = $id ?? 'progressbar-' . Str::lower(Str::random(8));
+        $this->id = $id ?? 'progressbar-'.Str::lower(Str::random(8));
     }
 
     public static function make(?string $id = null): static
@@ -98,7 +98,7 @@ class ProgressBar implements Htmlable
         return $this->id;
     }
 
-    public function shape(ProgressBarShape | string $shape): static
+    public function shape(ProgressBarShape|string $shape): static
     {
         $this->shape = $shape instanceof ProgressBarShape ? $shape : ProgressBarShape::from($shape);
 
@@ -141,28 +141,28 @@ class ProgressBar implements Htmlable
         return $this->shape;
     }
 
-    public function value(float | int | string | null $value): static
+    public function value(float|int|string|null $value): static
     {
         $this->value = is_numeric($value) ? $value + 0 : 0;
 
         return $this;
     }
 
-    public function min(float | int $min): static
+    public function min(float|int $min): static
     {
         $this->min = $min;
 
         return $this;
     }
 
-    public function max(float | int $max): static
+    public function max(float|int $max): static
     {
         $this->max = $max;
 
         return $this;
     }
 
-    public function range(float | int $min, float | int $max): static
+    public function range(float|int $min, float|int $max): static
     {
         $this->min = $min;
         $this->max = $max;
@@ -181,7 +181,7 @@ class ProgressBar implements Htmlable
     /**
      * Value (in the min..max range) the bar animates up from on first render.
      */
-    public function startFrom(float | int | null $value): static
+    public function startFrom(float|int|null $value): static
     {
         $this->startFrom = $value;
 
@@ -191,7 +191,7 @@ class ProgressBar implements Htmlable
     /**
      * @param  array{light: string|null, dark: string|null}|string|null  $color  A CSS colour, a Filament colour name (`primary`, `danger`...) or a `['light' => ..., 'dark' => ...]` pair.
      */
-    public function color(array | string | null $color, array | string | null $dark = null): static
+    public function color(array|string|null $color, array|string|null $dark = null): static
     {
         $this->color = $dark === null ? $color : ['light' => $color, 'dark' => $dark];
 
@@ -201,7 +201,7 @@ class ProgressBar implements Htmlable
     /**
      * @param  array{light: string|null, dark: string|null}|string|null  $color
      */
-    public function trailColor(array | string | null $color, array | string | null $dark = null): static
+    public function trailColor(array|string|null $color, array|string|null $dark = null): static
     {
         $this->trailColor = $dark === null ? $color : ['light' => $color, 'dark' => $dark];
 
@@ -213,7 +213,7 @@ class ProgressBar implements Htmlable
      *
      * @param  array{light: string|null, dark: string|null}|string|null  $color
      */
-    public function fill(array | string | null $color, array | string | null $dark = null): static
+    public function fill(array|string|null $color, array|string|null $dark = null): static
     {
         $this->fill = $dark === null ? $color : ['light' => $color, 'dark' => $dark];
 
@@ -226,7 +226,7 @@ class ProgressBar implements Htmlable
      * @param  array{light: string|null, dark: string|null}|string  $from
      * @param  array{light: string|null, dark: string|null}|string  $to
      */
-    public function gradient(array | string $from, array | string $to): static
+    public function gradient(array|string $from, array|string $to): static
     {
         $this->gradient = ['from' => $from, 'to' => $to];
 
@@ -243,21 +243,21 @@ class ProgressBar implements Htmlable
     /**
      * Stroke widths are measured in SVG viewBox units, i.e. relative to the shape's size.
      */
-    public function strokeWidth(float | int $width): static
+    public function strokeWidth(float|int $width): static
     {
         $this->strokeWidth = $width;
 
         return $this;
     }
 
-    public function trailWidth(float | int | null $width): static
+    public function trailWidth(float|int|null $width): static
     {
         $this->trailWidth = $width;
 
         return $this;
     }
 
-    public function easing(ProgressBarEasing | string $easing): static
+    public function easing(ProgressBarEasing|string $easing): static
     {
         $this->easing = $easing;
 
@@ -388,12 +388,12 @@ class ProgressBar implements Htmlable
         return $this->extraAttributes;
     }
 
-    public function getMin(): float | int
+    public function getMin(): float|int
     {
         return $this->min ?? config('filament-progressbar.defaults.min', 0);
     }
 
-    public function getMax(): float | int
+    public function getMax(): float|int
     {
         $max = $this->max ?? config('filament-progressbar.defaults.max', 100);
 
@@ -404,7 +404,7 @@ class ProgressBar implements Htmlable
         return $max;
     }
 
-    public function getValue(): float | int
+    public function getValue(): float|int
     {
         return max($this->getMin(), min($this->getMax(), $this->value));
     }
@@ -424,11 +424,11 @@ class ProgressBar implements Htmlable
         $height = $this->height ?? ($default['height'] ?? null);
 
         if (filled($width)) {
-            $declarations[] = 'width: ' . $width;
+            $declarations[] = 'width: '.$width;
         }
 
         if (filled($height)) {
-            $declarations[] = 'height: ' . $height;
+            $declarations[] = 'height: '.$height;
         }
 
         if ($this->hasDefaultLineLabel()) {
@@ -519,7 +519,7 @@ class ProgressBar implements Htmlable
      * @param  array{light: string|null, dark: string|null}|string|null  $color
      * @return array{light: string|null, dark: string|null}|string|null
      */
-    protected function resolveColor(array | string | null $color): array | string | null
+    protected function resolveColor(array|string|null $color): array|string|null
     {
         if (is_array($color)) {
             return [
@@ -534,7 +534,7 @@ class ProgressBar implements Htmlable
 
         if (preg_match('/^([a-z][a-z0-9-]*?)(?::(\d{2,3}))?$/i', $color, $matches) === 1
             && array_key_exists($matches[1], FilamentColor::getColors())) {
-            return 'var(--' . $matches[1] . '-' . ($matches[2] ?? '500') . ')';
+            return 'var(--'.$matches[1].'-'.($matches[2] ?? '500').')';
         }
 
         return $color;

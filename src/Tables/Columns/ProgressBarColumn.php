@@ -17,7 +17,7 @@ class ProgressBarColumn extends Column implements HasEmbeddedView
         if (! is_numeric($state)) {
             $placeholder = $this->getPlaceholder();
 
-            return '<div class="fi-ta-progressbar">' . (filled($placeholder) ? '<p class="fi-ta-placeholder">' . e($placeholder) . '</p>' : '') . '</div>';
+            return '<div class="fi-ta-progressbar">'.(filled($placeholder) ? '<p class="fi-ta-placeholder">'.e($placeholder).'</p>' : '').'</div>';
         }
 
         return view('filament-progressbar::components.progress-bar', [

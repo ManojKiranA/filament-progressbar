@@ -10,7 +10,7 @@ use ManojKiran\FilamentProgressbar\Enums\ProgressBarEasing;
  */
 trait ControlsProgressBars
 {
-    public function animateProgressBar(string $id, float | int $value, ?int $duration = null, ProgressBarEasing | string | null $easing = null): void
+    public function animateProgressBar(string $id, float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null): void
     {
         $this->dispatchProgressBarAction($id, 'animate', [
             'value' => $value,
@@ -19,7 +19,7 @@ trait ControlsProgressBars
         ]);
     }
 
-    public function setProgressBar(string $id, float | int $value): void
+    public function setProgressBar(string $id, float|int $value): void
     {
         $this->dispatchProgressBarAction($id, 'set', ['value' => $value]);
     }

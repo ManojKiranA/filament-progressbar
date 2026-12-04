@@ -13,25 +13,25 @@ class FilamentProgressbarServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/filament-progressbar.php', 'filament-progressbar');
+        $this->mergeConfigFrom(__DIR__.'/../config/filament-progressbar.php', 'filament-progressbar');
     }
 
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'filament-progressbar');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'filament-progressbar');
 
-        Blade::anonymousComponentPath(__DIR__ . '/../resources/views/components', 'filament-progressbar');
+        Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'filament-progressbar');
 
         FilamentAsset::register([
-            AlpineComponent::make('progressbar', __DIR__ . '/../resources/dist/components/progressbar.js'),
+            AlpineComponent::make('progressbar', __DIR__.'/../resources/dist/components/progressbar.js'),
         ], self::PACKAGE);
 
         $this->publishes([
-            __DIR__ . '/../config/filament-progressbar.php' => config_path('filament-progressbar.php'),
+            __DIR__.'/../config/filament-progressbar.php' => config_path('filament-progressbar.php'),
         ], 'filament-progressbar-config');
 
         $this->publishes([
-            __DIR__ . '/../resources/views' => resource_path('views/vendor/filament-progressbar'),
+            __DIR__.'/../resources/views' => resource_path('views/vendor/filament-progressbar'),
         ], 'filament-progressbar-views');
     }
 }
