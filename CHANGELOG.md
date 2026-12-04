@@ -19,6 +19,8 @@ All notable changes to this project are documented here. The format follows
 - `{constructor}` and similar words in a text template are left as they are.
 
 ### Added
+- A GitHub Actions workflow that tests PHP 8.2 to 8.4 against Filament 4 and 5, runs the JavaScript tests and checks
+  the committed bundle. The README documents the new APIs.
 - A fluent JavaScript API. `FilamentProgressbar.get('id')` returns a bar whose methods chain:
   `.set()`, `.animate()`, `.increment()`, `.decrement()`, `.reset()`, `.stop()`, `.pause()`, `.resume()`,
   `.setText()`, `.setColor()` and `.update({ max, color, text, ... })` (change a bar after it was rendered),
