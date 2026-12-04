@@ -19,6 +19,12 @@ All notable changes to this project are documented here. The format follows
 - `{constructor}` and similar words in a text template are left as they are.
 
 ### Added
+- `ProgressBar::with([...])` configures a bar from an array, and `preset('name')` applies a bundle from the new
+  `presets` key in `config/filament-progressbar.php` (republish the config to get it; two examples are included).
+- The Blade component can describe a bar in place: `<x-filament-progressbar::progress-bar :value="72" shape="circle" color="success" preset="ring" />`
+  (also `min`, `max`, `label` and an `options` array). Passing `:bar` still works.
+- A chainable control for Livewire components: `$this->progressBar('upload')->reset()->animate(90)->text('Almost')`.
+  The one-call helpers (`animateProgressBar()` and others) still work.
 - `label()` / `barLabel()` sets the bar's accessible name (`aria-label`); `aria-valuenow` follows the value.
 - Support for Filament 4 and Filament 5 (`filament/filament ^4.0 || ^5.0`).
 - Development tooling: Pest, Orchestra Testbench and Pint.

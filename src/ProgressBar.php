@@ -2,12 +2,13 @@
 
 namespace ManojKiran\FilamentProgressbar;
 
-use Filament\Support\Facades\FilamentColor;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use ManojKiran\FilamentProgressbar\Enums\ProgressBarEasing;
 use ManojKiran\FilamentProgressbar\Enums\ProgressBarShape;
+use ManojKiran\FilamentProgressbar\Support\ColorResolver;
+use ManojKiran\FilamentProgressbar\Support\ProgressBarDefaults;
 
 /**
  * Framework-agnostic description of a progress bar.
@@ -89,6 +90,50 @@ class ProgressBar implements Htmlable
     public static function make(?string $id = null): static
     {
         return new static($id);
+    }
+
+    /**
+     * Options a bar may be configured with from an array (a config preset, Blade props). Each key
+     * is a fluent method; an array value is spread as its arguments.
+     *
+     * @var list<string>
+     */
+    public const CONFIGURABLE = [
+        'shape', 'line', 'circle', 'semiCircle', 'square', 'value', 'min', 'max', 'range', 'fractional',
+        'startFrom', 'color', 'trailColor', 'fill', 'gradient', 'strokeWidth', 'trailWidth', 'easing',
+        'duration', 'animated', 'animateOnLoad', 'animateOnUpdate', 'animateOnVisible', 'text', 'withoutText',
+        'size', 'label', 'svgPath',
+    ];
+
+    /**
+     * Configure the bar from an array: `['circle' => true, 'range' => [0, 10], 'color' => 'success']`.
+     * A `true` value calls a method without arguments; `false` or `null` skips it.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function with(array $options): static
+    {
+        foreach ($options as $method => $arguments) {
+            if (! in_array($method, self::CONFIGURABLE, true)) {
+                throw new InvalidArgumentException("[{$method}] is not a progress bar option.");
+            }
+
+            if ($arguments === false || $arguments === null) {
+                continue;
+            }
+
+            $this->{$method}(...($arguments === true ? [] : (is_array($arguments) && array_is_list($arguments) ? $arguments : [$arguments])));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Apply a preset defined under `presets` in `config/filament-progressbar.php`.
+     */
+    public function preset(string $name): static
+    {
+        return $this->with($this->defaults()->preset($name));
     }
 
     public function id(string $id): static
@@ -405,12 +450,12 @@ class ProgressBar implements Htmlable
 
     public function getMin(): float|int
     {
-        return $this->min ?? config('filament-progressbar.defaults.min', 0);
+        return $this->min ?? $this->defaults()->get('min', 0);
     }
 
     public function getMax(): float|int
     {
-        $max = $this->max ?? config('filament-progressbar.defaults.max', 100);
+        $max = $this->max ?? $this->defaults()->get('max', 100);
 
         if ($max <= $this->getMin()) {
             throw new InvalidArgumentException('The progress bar maximum must be greater than its minimum.');
@@ -431,7 +476,7 @@ class ProgressBar implements Htmlable
 
     public function getContainerStyle(): string
     {
-        $default = config("filament-progressbar.size.{$this->shape->value}", []);
+        $default = $this->defaults()->size($this->shape);
 
         $declarations = [];
 
@@ -458,8 +503,8 @@ class ProgressBar implements Htmlable
      */
     public function toArray(): array
     {
-        $defaults = config('filament-progressbar.defaults', []);
-        $strokeWidth = $this->strokeWidth ?? config("filament-progressbar.stroke_width.{$this->shape->value}", 4);
+        $defaults = $this->defaults()->all();
+        $strokeWidth = $this->strokeWidth ?? $this->defaults()->strokeWidth($this->shape);
 
         return [
             'id' => $this->id,
@@ -536,22 +581,11 @@ class ProgressBar implements Htmlable
      */
     protected function resolveColor(array|string|null $color): array|string|null
     {
-        if (is_array($color)) {
-            return [
-                'light' => $this->resolveColor($color['light'] ?? null),
-                'dark' => $this->resolveColor($color['dark'] ?? $color['light'] ?? null),
-            ];
-        }
+        return app(ColorResolver::class)->resolve($color);
+    }
 
-        if ($color === null || $color === '') {
-            return null;
-        }
-
-        if (preg_match('/^([a-z][a-z0-9-]*?)(?::(\d{2,3}))?$/i', $color, $matches) === 1
-            && array_key_exists($matches[1], FilamentColor::getColors())) {
-            return 'var(--'.$matches[1].'-'.($matches[2] ?? '500').')';
-        }
-
-        return $color;
+    protected function defaults(): ProgressBarDefaults
+    {
+        return app(ProgressBarDefaults::class);
     }
 }
