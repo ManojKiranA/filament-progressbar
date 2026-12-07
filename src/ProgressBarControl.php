@@ -25,9 +25,10 @@ class ProgressBarControl
     ) {}
 
     /**
+     * @param  ProgressBarEasing|string|array{0: float|int, 1: float|int, 2: float|int, 3: float|int}|null  $easing  A name or a cubic bezier.
      * @param  int|null  $delay  Milliseconds to wait before the animation starts.
      */
-    public function animate(float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null, ?int $delay = null): static
+    public function animate(float|int $value, ?int $duration = null, ProgressBarEasing|string|array|null $easing = null, ?int $delay = null): static
     {
         return $this->send('animate', [
             'value' => $value,

@@ -25,6 +25,12 @@ const addHook = (type, callback, id) => {
     }
 }
 
+/** Easing functions registered with `FilamentProgressbar.easing(name, fn)`; they win over built-in names. */
+const customEasings = new Map()
+
+/** A registered name becomes its function; a built-in name, a cubic-bezier array or a function pass through. */
+const resolveEasing = (easing) => (typeof easing === 'string' && customEasings.has(easing) ? customEasings.get(easing) : easing)
+
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
@@ -287,7 +293,7 @@ export default function progressBarComponent({ config, state = undefined }) {
                 strokeWidth: config.strokeWidth,
                 trailWidth: config.trailWidth,
                 fill: resolveColor(probeParent, pickColor(config.fill)),
-                easing: config.easing,
+                easing: resolveEasing(config.easing),
                 duration: config.duration,
                 delay: config.delay ?? 0,
                 warnings: false,
@@ -525,7 +531,7 @@ export default function progressBarComponent({ config, state = undefined }) {
 
             const animationOptions = {
                 duration: duration ?? config.duration,
-                easing: easing ?? config.easing,
+                easing: resolveEasing(easing ?? config.easing),
                 delay: delay ?? config.delay ?? 0,
             }
 
@@ -824,6 +830,26 @@ window.FilamentProgressbar = {
     reset: (id) => whenReady(id).then((bar) => bar.reset()),
 
     dispatch: (detail) => window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail })),
+
+    /**
+     * Register your own easing under a name, then use the name from PHP (`->easing('snap')`) or JS:
+     * `FilamentProgressbar.easing('snap', (t) => t * t * (3 - 2 * t))`. `fn` gets the progress of the animation
+     * (0 to 1) and returns the eased progress. A name that matches a built-in one replaces it.
+     * Returns a function that removes it. (A function can also be passed straight to `animate({ easing })`.)
+     */
+    easing: (name, fn) => {
+        if (typeof name !== 'string' || name === '' || typeof fn !== 'function') {
+            throw new TypeError('FilamentProgressbar.easing() needs a name and a function.')
+        }
+
+        customEasings.set(name, fn)
+
+        return () => {
+            if (customEasings.get(name) === fn) {
+                customEasings.delete(name)
+            }
+        }
+    },
 
     /**
      * Change the progressbar.js options of every bar (or of one: `{ id: 'upload' }`) just before it is built:

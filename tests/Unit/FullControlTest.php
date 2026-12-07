@@ -92,3 +92,32 @@ it('takes a tween from an array and from closures on an entry', function () {
 
     expect($entry->getProgressBar()->toArray()['rawOptions'])->toBe(['from' => ['width' => 2], 'to' => ['width' => 8]]);
 });
+
+it('accepts a cubic bezier easing', function () {
+    expect(ProgressBar::make()->easing([0.4, 0, 0.2, 1])->toArray()['easing'])->toBe([0.4, 0, 0.2, 1])
+        ->and(ProgressBar::make()->with(['easing' => [[0.4, 0, 0.2, 1]]])->toArray()['easing'])->toBe([0.4, 0, 0.2, 1]);
+});
+
+it('accepts any string easing, for names registered in JavaScript', function () {
+    expect(ProgressBar::make()->easing('snap')->toArray()['easing'])->toBe('snap');
+});
+
+it('refuses a cubic bezier that is not four numbers', function (array $bezier) {
+    ProgressBar::make()->easing($bezier);
+})->with([
+    'too few' => [[0.4, 0, 0.2]],
+    'too many' => [[0.4, 0, 0.2, 1, 1]],
+    'not numbers' => [['a', 'b', 'c', 'd']],
+    'not a list' => [['x1' => 0.4, 'y1' => 0, 'x2' => 0.2, 'y2' => 1]],
+])->throws(InvalidArgumentException::class);
+
+it('sends a cubic bezier from the Livewire control', function () {
+    $sent = [];
+    $control = new ProgressBarControl('upload', function (array $payload) use (&$sent) {
+        $sent[] = $payload;
+    });
+
+    $control->animate(80, easing: [0.4, 0, 0.2, 1]);
+
+    expect($sent[0]['easing'])->toBe([0.4, 0, 0.2, 1]);
+});

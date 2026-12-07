@@ -49,7 +49,8 @@ class ProgressBar implements Htmlable
 
     protected int|float|null $trailWidth = null;
 
-    protected ProgressBarEasing|string|null $easing = null;
+    /** @var ProgressBarEasing|string|array{0: float|int, 1: float|int, 2: float|int, 3: float|int}|null */
+    protected ProgressBarEasing|string|array|null $easing = null;
 
     protected ?int $duration = null;
 
@@ -312,8 +313,24 @@ class ProgressBar implements Htmlable
         return $this;
     }
 
-    public function easing(ProgressBarEasing|string $easing): static
+    /**
+     * An easing name (the {@see ProgressBarEasing} enum, or any string: a name you registered in JavaScript with
+     * `FilamentProgressbar.easing()`), or a CSS-style cubic bezier as four numbers: `easing([0.4, 0, 0.2, 1])`.
+     * In `with()` and presets wrap the bezier once more (`'easing' => [[0.4, 0, 0.2, 1]]`), because a list is
+     * spread as separate arguments.
+     *
+     * @param  ProgressBarEasing|string|array{0: float|int, 1: float|int, 2: float|int, 3: float|int}  $easing
+     */
+    public function easing(ProgressBarEasing|string|array $easing): static
     {
+        if (is_array($easing) && (
+            count($easing) !== 4
+            || ! array_is_list($easing)
+            || array_filter($easing, fn ($number) => ! is_int($number) && ! is_float($number)) !== []
+        )) {
+            throw new InvalidArgumentException('A cubic bezier easing needs four numbers: [x1, y1, x2, y2].');
+        }
+
         $this->easing = $easing;
 
         return $this;
