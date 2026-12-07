@@ -4,3 +4,16 @@
 *.md text eol=lf
 *.json text eol=lf
 *.blade.php text eol=lf
+
+# Not part of the installed package
+/docs export-ignore
+/tests export-ignore
+/.github export-ignore
+/.ai export-ignore
+/bin export-ignore
+/CLAUDE.md export-ignore
+/vitest.config.js export-ignore
+/pint.json export-ignore
+/phpunit.xml.dist export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore

@@ -1,0 +1,69 @@
+---
+title: JavaScript API
+nav_order: 5
+---
+
+# JavaScript API
+
+Every bar on the page is registered under its id. `FilamentProgressbar.get('id')` returns it, and every method that
+changes a bar returns the bar, so calls chain:
+
+```js
+FilamentProgressbar.get('upload')
+    .set(0)
+    .animate(80, { duration: 1500 })
+    .on('complete', () => console.log('done'))
+
+await FilamentProgressbar.get('upload').animate(100).when('complete')   // a Promise
+```
+
+## Methods
+
+```js
+bar.set(40)                   // jump to a value
+bar.animate(80, { duration: 1500 })
+bar.increment(10)             // and decrement(10)
+bar.reset()
+bar.stop(); bar.pause(); bar.resume()
+
+bar.setText('Halfway')        // a literal label; setText() with no argument returns to the template
+bar.setColor('#dc2626')
+bar.update({ max: 500, color: '#dc2626', text: { template: '{value} MB' } })   // change a rendered bar
+
+bar.value(); bar.fraction(); bar.id()
+bar.instance()                // the underlying progressbar.js object
+```
+
+Colours given to `update()` and `setColor()` must be CSS colours (`#dc2626`, `var(--danger-500)`). Filament colour names
+are resolved by PHP only.
+
+## Events
+
+```js
+bar.on('change', (event) => { /* every move */ })
+bar.once('complete', () => { /* reached the maximum */ })
+bar.off('change', handler)
+```
+
+The same events bubble through the DOM as `filament-progressbar:change` and `filament-progressbar:complete`, with
+`detail: { id, value }`. `change` fires on every move, not on first render.
+
+## A bar that has not loaded yet
+
+Bars load lazily, so a bar may not exist when your script runs. Wait for it:
+
+```js
+FilamentProgressbar.whenReady('upload').then((bar) => bar.animate(50))
+
+FilamentProgressbar.animate('upload', 50)   // the same, shorter; also set() and reset()
+FilamentProgressbar.dispatch({ id: 'upload', action: 'set', value: 0 })
+FilamentProgressbar.all()                   // every registered bar
+```
+
+## Inside Alpine
+
+```html
+<button x-on:click="$progressbar('upload').increment(10)">More</button>
+```
+
+`$progressbar()` with no id means the bar the element sits in.

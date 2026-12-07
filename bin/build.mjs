@@ -8,7 +8,7 @@ const options = {
     minify: true,
     target: ['es2020'],
     legalComments: 'none',
-    banner: { js: '/* progressbar.js (MIT, Kimmo Brunfeldt) bundled for manojkiran/filament-progressbar */' },
+    banner: { js: '/*! manojkiran/filament-progressbar (MIT). Bundles progressbar.js (c) Kimmo Brunfeldt, shifty (c) Jeremy Kahn and lodash.merge (c) OpenJS Foundation, all MIT: see THIRD-PARTY-NOTICES.md */' },
 }
 
 if (process.argv.includes('--watch')) {

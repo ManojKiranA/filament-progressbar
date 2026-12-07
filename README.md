@@ -12,6 +12,8 @@ Animated SVG progress bars for **Filament 4 and 5**, powered by [progressbar.js]
 
 Requires PHP 8.2+, Filament `^4.0 || ^5.0` (Livewire 3 or 4 follows from that).
 
+**Documentation:** <https://manojkiran.github.io/filament-progressbar/> (the source is in [`docs/`](docs/)). This page is the short version.
+
 ## Install
 
 While the package is in testing, add it as a path (or VCS) repository, then:
@@ -117,3 +119,21 @@ npm run build                   # bundles resources/js into resources/dist (comm
 ```
 
 CI runs the PHP suite on PHP 8.2 to 8.4 against both Filament versions, the JavaScript tests, and checks that the committed bundle is up to date.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Credits
+
+- [Manoj Kiran](https://github.com/ManojKiranA), author.
+- [progressbar.js](https://github.com/kimmobrunfeldt/progressbar.js) by Kimmo Brunfeldt draws every bar. Its
+  dependencies [shifty](https://github.com/jeremyckahn/shifty) (Jeremy Kahn) and
+  [lodash.merge](https://github.com/lodash/lodash) (OpenJS Foundation and contributors) are bundled with it.
+  All three are MIT licensed; their notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Built for [Filament](https://filamentphp.com), [Alpine.js](https://alpinejs.dev) and [Livewire](https://livewire.laravel.com).
+  They are dependencies of your application, not bundled here.
+
+## License
+
+The MIT License. See [LICENSE](LICENSE).

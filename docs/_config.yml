@@ -1,0 +1,22 @@
+title: Filament Progressbar
+description: Animated SVG progress bars for Filament 4 and 5.
+
+# The site URL and base path come from the repository, so a rename or a custom domain needs no edit here.
+remote_theme: just-the-docs/just-the-docs@v0.10.0
+plugins:
+  - jekyll-remote-theme
+
+permalink: pretty
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: Back to top
+footer_content: >-
+  Released under the MIT license. Bars are drawn by
+  <a href="https://github.com/kimmobrunfeldt/progressbar.js">progressbar.js</a> by Kimmo Brunfeldt.
+
+# Jekyll builds only what is listed here as content; the repository root is not part of the site.
+exclude:
+  - Gemfile
+  - Gemfile.lock
