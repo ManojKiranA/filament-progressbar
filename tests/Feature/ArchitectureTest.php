@@ -26,6 +26,32 @@ it('uses Filament methods, not static properties', function () {
     expect($found)->toBe([]);
 });
 
+it('has a namespace that matches the folder of every class', function () {
+    $src = dirname(__DIR__, 2).'/src';
+
+    $wrong = collect((new Finder)->files()->in($src)->name('*.php'))
+        ->filter(function ($file) {
+            if (! preg_match('/^namespace\s+([^;]+);/m', $file->getContents(), $m)) {
+                return true;
+            }
+            $folder = trim(str_replace('/', '\\', $file->getRelativePath()), '\\');
+
+            return $m[1] !== 'ManojKiran\FilamentProgressbar'.($folder === '' ? '' : '\\'.$folder);
+        })
+        ->map(fn ($file) => $file->getRelativePathname())->values()->all();
+
+    expect($wrong)->toBe([]);
+});
+
+it('keeps every enum under Enums', function () {
+    $stray = collect((new Finder)->files()->in(dirname(__DIR__, 2).'/src')->name('*.php'))
+        ->filter(fn ($file) => preg_match('/^(final\s+)?enum\s+\w+/m', $file->getContents())
+            && ! str_starts_with($file->getRelativePathname(), 'Enums'.DIRECTORY_SEPARATOR))
+        ->map(fn ($file) => $file->getRelativePathname())->values()->all();
+
+    expect($stray)->toBe([]);
+});
+
 arch('no debugging calls are left behind')
     ->expect(['dd', 'dump', 'ray', 'var_dump'])
     ->not->toBeUsed();

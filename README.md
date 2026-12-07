@@ -109,7 +109,7 @@ DOM events bubble from the bar: `filament-progressbar:change` and `filament-prog
 
 ```bash
 composer install && npm install
-vendor/bin/pest                 # PHP tests (Filament 5 by default)
+vendor/bin/pest --parallel --processes=6   # PHP tests (Filament 5 by default); also: composer test
 bash bin/test-filament-4.sh     # the same suite against Filament 4, in a throwaway copy
 vendor/bin/pint --test
 npm test                        # JavaScript tests

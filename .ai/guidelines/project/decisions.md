@@ -2,6 +2,22 @@
 
 Follows the owner's standards version 1.13 by reference (`C:/xampp/htdocs/ai-guidelines`), not synced.
 
+## 2026-12-07 — Which standards apply to a package
+Checked each guideline against this package. **Followed:** git (branches, `--no-ff`, no trailer, `develop`), changelog,
+testing (Pest, parallel), the Filament "methods, not properties" check and the namespace check in `ArchitectureTest`,
+the Windows machine notes. **Not applicable, on purpose:** database, migrations, soft deletes, user stamps, permissions,
+policies and Root (the package has no models, tables or users); panels and their width (it ships no panel); logging,
+packages, deployment, settings, SSO, monitoring and Artisan commands (an app's concerns); Boost and the sync registry
+(see 2026-12-04); Graphify (not used, `/graphify-out` is git-ignored in case a graph is built). The history was checked
+for co-author trailers and AI references: none, so nothing to ask. `bin/test-filament-4.sh` is committed executable; the
+shell-script guideline is for automation projects and is not applied to it beyond `bash -n`.
+
+## 2026-12-07 — Tests run in parallel
+The standard asks for a parallel run. Measured here on Windows: 31 tests took 97 s serial and 8.9 s with
+`--parallel --processes=6`, because booting Testbench for every test is the cost. `composer test` and CI use it. There
+is no Filament panel in the package, so the "scan the panel once" rule has nothing to do. There is no database either,
+so "pass on both databases" is replaced by "pass on both Filament versions".
+
 ## 2026-12-05 — JavaScript tests use Vitest and jsdom; esbuild is 0.28
 The Alpine component has real logic (registry, events, `update()`), so it gets unit tests: `npm test` runs Vitest in
 jsdom against `resources/js`, with `getTotalLength` stubbed because jsdom has no SVG geometry. Vitest 5 needs

@@ -34,7 +34,23 @@ jobs:
         run: vendor/bin/pint --test
 
       - name: Pest
-        run: vendor/bin/pest --compact
+        run: vendor/bin/pest --parallel --compact
+
+  changelog:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: A change to src, config or resources also changes the changelog
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if echo "$changed" | grep -qE '^(src|config|resources)/' && ! echo "$changed" | grep -qx 'CHANGELOG.md'; then
+            echo "::error::src, config or resources changed but CHANGELOG.md did not"
+            exit 1
+          fi
 
   javascript:
     runs-on: ubuntu-latest
