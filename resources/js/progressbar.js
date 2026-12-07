@@ -726,7 +726,12 @@ export default function progressBarComponent({ config, state = undefined }) {
                 return this
             }
 
-            const { text, ...rest } = changes
+            // `id` is what the bar is registered under, so it cannot change; `value` moves the bar (without animation).
+            const { text, value, id, ...rest } = changes
+
+            if (value !== undefined) {
+                currentValue = value
+            }
 
             Object.assign(config, rest)
 

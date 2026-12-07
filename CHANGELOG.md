@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
 - The `change` event no longer fires on first render or on a dark-mode switch, and switching theme mid-animation no
   longer jumps to the end.
 - `{constructor}` and similar words in a text template are left as they are.
+- `bar.update({ value })` now moves the bar, and `update({ id })` is ignored instead of breaking the registry. The
+  documentation lists which keys `update()` applies at once and which only matter when a bar first appears.
 
 ### Changed
 - `LICENSE` no longer carries a third-party notice for palettes and design tokens that this package does not contain.
