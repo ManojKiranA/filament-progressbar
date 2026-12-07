@@ -296,12 +296,28 @@ export default function progressBarComponent({ config, state = undefined }) {
                 options.to = { color: resolveColor(probeParent, pickColor(colors.to)) ?? options.color }
             }
 
-            options.step = (stepState, shape) => this.onStep(stepState, shape, options)
+            const ownStep = (stepState, shape) => this.onStep(stepState, shape)
+
+            options.step = ownStep
 
             // PHP `rawOptions()`: plain JSON merged over everything above.
             mergeOptions(options, config.rawOptions)
 
-            return this.applyConfigureHooks(options)
+            const result = this.applyConfigureHooks(options)
+
+            // A `configure` hook may set its own `step`: it runs after ours, so colours and text keep working.
+            if (typeof result.step === 'function' && result.step !== ownStep) {
+                const custom = result.step
+
+                result.step = (stepState, shape, attachment) => {
+                    ownStep(stepState, shape)
+                    custom(stepState, shape, attachment)
+                }
+            } else {
+                result.step = ownStep
+            }
+
+            return result
         },
 
         /** Lets `FilamentProgressbar.configure()` callbacks change the final options (or return new ones). */
@@ -328,21 +344,33 @@ export default function progressBarComponent({ config, state = undefined }) {
             return result
         },
 
-        onStep(stepState, shape, options) {
+        /**
+         * One animation frame. progressbar.js tweens `from` to `to` and reports the state of the moment:
+         * `color` and `width` (the library's own convention) are applied to the stroke here, and every
+         * frame goes to `.on('step')` listeners with the whole state.
+         */
+        onStep(stepState, shape) {
             if (isDestroyed) {
                 return
             }
 
             const strokeTarget = shape?.path ?? shape
+            const fraction = typeof shape?.value === 'function' ? shape.value() : currentFraction
 
-            if (options.from && stepState?.color && strokeTarget?.setAttribute) {
+            if (stepState?.color && strokeTarget?.setAttribute) {
                 strokeTarget.setAttribute('stroke', stepState.color)
             }
 
-            if (config.text) {
-                const fraction = typeof shape?.value === 'function' ? shape.value() : currentFraction
+            if (typeof stepState?.width === 'number' && strokeTarget?.setAttribute) {
+                strokeTarget.setAttribute('stroke-width', stepState.width)
+            }
 
+            if (config.text) {
                 this.renderText(fraction, config.text.followColor ? stepState?.color : null)
+            }
+
+            if (listeners.step?.size) {
+                this.emit('step', { id: config.id, value: fromFraction(fraction), fraction, state: stepState }, { dom: false })
             }
         },
 
@@ -506,10 +534,12 @@ export default function progressBarComponent({ config, state = undefined }) {
          * Notifies `.on()` listeners and dispatches the bubbling DOM event
          * (`filament-progressbar:change` / `filament-progressbar:complete`).
          */
-        emit(name, detail) {
+        emit(name, detail, { dom = true } = {}) {
             listeners[name]?.forEach((callback) => callback(detail, this))
 
-            this.$el.dispatchEvent(new CustomEvent(`filament-progressbar:${name}`, { bubbles: true, detail }))
+            if (dom) {
+                this.$el.dispatchEvent(new CustomEvent(`filament-progressbar:${name}`, { bubbles: true, detail }))
+            }
         },
 
         whenVisible(callback) {
@@ -689,7 +719,10 @@ export default function progressBarComponent({ config, state = undefined }) {
             return this.update({ color })
         },
 
-        /** Listen to `change` (every move) or `complete` (reached the maximum). */
+        /**
+         * Listen to `change` (every move), `complete` (reached the maximum) or `step` (every animation
+         * frame, with `{ value, fraction, state }`; JavaScript only, no DOM event, and free until used).
+         */
         on(name, callback) {
             ;(listeners[name] ??= new Set()).add(callback)
 

@@ -42,8 +42,11 @@ are resolved by PHP only.
 ```js
 bar.on('change', (event) => { /* every move */ })
 bar.once('complete', () => { /* reached the maximum */ })
+bar.on('step', ({ value, fraction, state }) => { /* every animation frame; JavaScript only */ })
 bar.off('change', handler)
 ```
+
+`step` is described on the [Full control]({% link full-control.md %}) page.
 
 The same events bubble through the DOM as `filament-progressbar:change` and `filament-progressbar:complete`, with
 `detail: { id, value }`. `change` fires on every move, not on first render.

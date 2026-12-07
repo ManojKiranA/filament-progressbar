@@ -78,3 +78,17 @@ it('accepts a delay on entries, columns and fields', function () {
 
     expect($entry->getProgressBar()->toArray()['delay'])->toBe(120);
 });
+
+it('tweens extra values through from and to', function () {
+    $config = ProgressBar::make()->tween(['width' => 2], ['width' => 10])->toArray();
+
+    expect($config['rawOptions'])->toBe(['from' => ['width' => 2], 'to' => ['width' => 10]]);
+});
+
+it('takes a tween from an array and from closures on an entry', function () {
+    expect(ProgressBar::make()->with(['tween' => [['width' => 1], ['width' => 3]]])->toArray()['rawOptions']['to'])->toBe(['width' => 3]);
+
+    $entry = fullControlEntry(ProgressBarEntry::make('progress')->state(1)->tween(fn () => ['width' => 2], ['width' => 8]));
+
+    expect($entry->getProgressBar()->toArray()['rawOptions'])->toBe(['from' => ['width' => 2], 'to' => ['width' => 8]]);
+});

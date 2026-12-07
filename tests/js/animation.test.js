@@ -66,3 +66,72 @@ describe('animate delay', () => {
         expect(animate).toHaveBeenCalledWith(0.4, expect.objectContaining({ delay: 90 }), expect.any(Function))
     })
 })
+
+/** The `step` progressbar.js calls on every frame, as the library holds it. */
+const frameStep = (component) => component.instance()._progressPath._opts.step
+
+describe('step event and tweened values', () => {
+    it('sends every frame to step listeners with the whole state', () => {
+        const { component } = mount({ duration: 100 })
+        const listener = vi.fn()
+
+        component.on('step', listener)
+        frameStep(component)({ offset: 10, width: 5 }, component.instance())
+
+        expect(listener).toHaveBeenCalledWith(expect.objectContaining({ id: 'bar', state: { offset: 10, width: 5 } }), component)
+    })
+
+    it('does nothing and costs nothing without listeners', () => {
+        const { component } = mount({ duration: 100 })
+
+        expect(() => frameStep(component)({ offset: 10 }, component.instance())).not.toThrow()
+    })
+
+    it('stays out of the DOM: step is not dispatched as an event', () => {
+        const { component, el } = mount({ duration: 100 })
+        const domListener = vi.fn()
+
+        el.addEventListener('filament-progressbar:step', domListener)
+        component.on('step', () => {})
+        frameStep(component)({ offset: 10 }, component.instance())
+
+        expect(domListener).not.toHaveBeenCalled()
+    })
+
+    it('applies a tweened width and colour to the stroke', () => {
+        const { component } = mount({ duration: 100 })
+
+        frameStep(component)({ offset: 10, width: 6, color: 'rgb(1,2,3)' }, component.instance())
+
+        expect(component.instance().path.getAttribute('stroke-width')).toBe('6')
+        expect(component.instance().path.getAttribute('stroke')).toBe('rgb(1,2,3)')
+    })
+
+    it('hands from and to to progressbar.js, next to the gradient colours', () => {
+        const { component } = mount({
+            colors: { from: '#000000', to: '#ffffff' },
+            rawOptions: { from: { width: 2 }, to: { width: 9 } },
+        })
+        const options = component.instance()._progressPath._opts
+
+        expect(options.from.width).toBe(2)
+        expect(options.to.width).toBe(9)
+        expect(options.from.color).toBeDefined()
+        expect(options.to.color).toBeDefined()
+    })
+
+    it('runs a step function set in a configure hook after the built-in one', () => {
+        const custom = vi.fn()
+        const remove = window.FilamentProgressbar.configure((options) => {
+            options.step = custom
+        })
+        const { component } = mount({ duration: 100 })
+        const shape = component.instance()
+
+        frameStep(component)({ offset: 10, width: 8 }, shape)
+        remove()
+
+        expect(custom).toHaveBeenCalledWith({ offset: 10, width: 8 }, shape, undefined)
+        expect(shape.path.getAttribute('stroke-width')).toBe('8')
+    })
+})

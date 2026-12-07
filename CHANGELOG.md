@@ -25,6 +25,10 @@ All notable changes to this project are documented here. The format follows
 - `composer test` and CI run the PHP tests in parallel.
 
 ### Added
+- A `step` event, fired on every animation frame with `{ value, fraction, state }` (`bar.on('step', ...)`; JavaScript
+  only), and `tween(from: [...], to: [...])` to blend extra values such as `width` along the bar. `width` and `color`
+  are applied to the stroke; any other key reaches the `step` event. A `step` function set in a `configure` hook runs
+  after the package's own.
 - A start delay for animations: `delay(500)` on a bar, `{ delay: 500 }` in `animate()` and `increment()`, and
   `->animate(90, delay: 500)` on the Livewire control. The default is `defaults.delay` in the config (republish it to
   see the new key). `animated(false)` still wins.

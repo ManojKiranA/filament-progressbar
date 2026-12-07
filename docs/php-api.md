@@ -32,7 +32,7 @@ ProgressBar::make('upload')
 | Colour | `color()` `trailColor()` `fill()` `gradient()` |
 | Stroke | `strokeWidth()` `trailWidth()` |
 | Motion | `easing()` `duration()` `delay()` `animated()` `animateOnLoad()` `animateOnUpdate()` `animateOnVisible()` |
-| Escape hatch | `rawOptions()`: see [Full control]({% link full-control.md %}) |
+| Escape hatch | `rawOptions()` and `tween()`: see [Full control]({% link full-control.md %}) |
 | Text | `text()` `withoutText()` |
 | Layout | `size()` `svgStyle()` |
 | Accessibility | `label()` sets the accessible name (`aria-label`) |
