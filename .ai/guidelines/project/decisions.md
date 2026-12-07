@@ -2,6 +2,18 @@
 
 Follows the owner's standards version 1.13 by reference (`C:/xampp/htdocs/ai-guidelines`), not synced.
 
+## 2026-12-07 — Full control of progressbar.js comes from two escape hatches, not a method per option
+Every progressbar.js option now has a way in. Instead of adding a method for each one (and for each one it adds
+later), `rawOptions()` in PHP merges JSON over the library's options, and `FilamentProgressbar.configure()` /
+`.mounted()` in JavaScript see the final options object and the built bar. Order: this package's options, then
+`rawOptions()`, then the `configure` hooks. Named methods were added only where they are common or need wiring:
+`delay()` (also on the Livewire control and in the config), `tween()` (a shorthand over `rawOptions`), a cubic
+bezier for `easing()`, `FilamentProgressbar.easing(name, fn)`, and a public `destroy()` / `isDestroyed()`.
+Deliberate limits: the `step` event is JavaScript only with no DOM event (one per frame would be wasteful) and costs
+nothing until something listens; a function can never come from PHP, so functions are registered in JavaScript;
+`rawOptions` ignores `__proto__`, `constructor` and `prototype` keys. In `update()`, `value` moves the bar and `id`
+is ignored; `animateOnLoad`, `animateOnVisible` and `from` only matter at first render. Not checked in a real browser.
+
 ## 2026-12-07 — Licence stays MIT; third-party code is credited in THIRD-PARTY-NOTICES.md
 The package is MIT (`LICENSE`, `composer.json`), the same licence as Filament and the libraries it bundles, so there
 is no conflict and nothing to change. The bundle `resources/dist/components/progressbar.js` contains progressbar.js,

@@ -43,7 +43,7 @@ ProgressBarField::make('progress')->live()->gradient('danger', 'success');
 
 On entries, columns and fields every argument may be a `Closure` (resolved with Filament's `evaluate()`, also inside arrays). Methods that would clash with Filament's own (`min`, `max`, `color`, `fill`, `id`, `text`, `label`) are prefixed: `barMin`, `barMax`, `barColor`, `barFill`, `barId`, `barText`, `barLabel`.
 
-Options: `line() circle() semiCircle() square() svgPath($d, $viewBox)`, `range() fractional()`, `startFrom()`, `color() trailColor() fill() gradient()`, `strokeWidth() trailWidth()`, `easing() duration() animated() animateOnLoad() animateOnUpdate() animateOnVisible()`, `text() withoutText()`, `size() svgStyle()`, `label()`. Text placeholders: `{percent} {value} {min} {max} {raw}`. `animated(false)` is a master switch that wins over `duration()`.
+Options: `line() circle() semiCircle() square() svgPath($d, $viewBox)`, `range() fractional()`, `startFrom()`, `color() trailColor() fill() gradient()`, `strokeWidth() trailWidth()`, `easing() duration() delay() animated() animateOnLoad() animateOnUpdate() animateOnVisible()`, `rawOptions() tween()`, `text() withoutText()`, `size() svgStyle()`, `label()`. Text placeholders: `{percent} {value} {min} {max} {raw}`. `animated(false)` is a master switch that wins over `duration()`.
 
 Entries, columns and fields get a stable default id from the component and record. Set `barId()` when you want to address a bar from outside.
 
@@ -106,6 +106,24 @@ Inside Alpine: `<button x-on:click="$progressbar('upload').increment(10)">` (or 
 Colours given to `update()` must be CSS colours (`#dc2626`, `var(--danger-500)`); Filament colour names are resolved by PHP only.
 
 DOM events bubble from the bar: `filament-progressbar:change` and `filament-progressbar:complete` (`detail: { id, value }`). `change` fires on every move, not on first render.
+
+## Full control
+
+Anything progressbar.js can do is reachable. In PHP, `rawOptions([...])` merges plain data over its options,
+`delay()` waits before each animation, `tween(from: [...], to: [...])` blends extra values such as the stroke width,
+and `easing([0.4, 0, 0.2, 1])` takes a cubic bezier. In JavaScript:
+
+```js
+FilamentProgressbar.configure((options, { id }) => { options.warnings = true })   // change the options before a bar is built
+FilamentProgressbar.mounted((bar) => bar.instance().path.classList.add('glow'))   // the raw progressbar.js object
+FilamentProgressbar.easing('snap', (t) => t * t * (3 - 2 * t))                    // a custom easing, by name
+
+FilamentProgressbar.get('upload')
+    .on('step', ({ value, state }) => {})                                         // every animation frame
+    .animate(80, { delay: 300, easing: 'snap' })
+```
+
+`bar.destroy()` and `bar.isDestroyed()` are part of the API too. See the documentation for all of it.
 
 ## Development
 
