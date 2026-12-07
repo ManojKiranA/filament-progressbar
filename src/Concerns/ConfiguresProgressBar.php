@@ -211,6 +211,15 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('rawOptions', [$options]);
     }
 
+    /**
+     * @param  array<string, string|int|float>|Closure  $from
+     * @param  array<string, string|int|float>|Closure  $to
+     */
+    public function tween(array|Closure $from, array|Closure $to): static
+    {
+        return $this->recordProgressBarCall('tween', [$from, $to]);
+    }
+
     public function barId(string|Closure $id): static
     {
         return $this->recordProgressBarCall('id', [$id]);

@@ -107,7 +107,7 @@ class ProgressBar implements Htmlable
         'shape', 'line', 'circle', 'semiCircle', 'square', 'value', 'min', 'max', 'range', 'fractional',
         'startFrom', 'color', 'trailColor', 'fill', 'gradient', 'strokeWidth', 'trailWidth', 'easing',
         'duration', 'delay', 'animated', 'animateOnLoad', 'animateOnUpdate', 'animateOnVisible', 'text', 'withoutText',
-        'size', 'label', 'svgPath', 'rawOptions',
+        'size', 'label', 'svgPath', 'rawOptions', 'tween',
     ];
 
     /**
@@ -386,6 +386,20 @@ class ProgressBar implements Htmlable
         $this->rawOptions = array_replace_recursive($this->rawOptions, $options);
 
         return $this;
+    }
+
+    /**
+     * Tween extra values along with the bar, which progressbar.js calls `from` and `to`: at 0% the state is `$from`,
+     * at 100% it is `$to`, and in between it is blended. Two keys are applied to the stroke for you, `width`
+     * (stroke width in viewBox units) and `color` (hex or rgb); every key reaches `bar.on('step')` in JavaScript.
+     * Keep the same keys in both arrays. A shorthand for `rawOptions(['from' => ..., 'to' => ...])`.
+     *
+     * @param  array<string, string|int|float>  $from
+     * @param  array<string, string|int|float>  $to
+     */
+    public function tween(array $from, array $to): static
+    {
+        return $this->rawOptions(['from' => $from, 'to' => $to]);
     }
 
     /**

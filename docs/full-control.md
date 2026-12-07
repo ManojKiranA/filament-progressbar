@@ -67,3 +67,50 @@ FilamentProgressbar.mounted((bar) => console.log(bar.id()), { id: 'upload' })
 ```
 
 The callback also runs at once for matching bars that are already on the page, and again when a bar is rebuilt.
+
+## Every animation frame: `step`
+
+`step` fires on each frame of an animation, with the value, the fraction (0 to 1) and the whole tween state:
+
+```js
+FilamentProgressbar.get('upload').on('step', ({ value, fraction, state }) => {
+    document.title = `${Math.round(value)}% uploaded`
+})
+```
+
+It is JavaScript only: there is no DOM event, because dispatching one per frame would be wasteful. It costs nothing
+until something listens.
+
+## Tweening extra values: `tween()`
+
+progressbar.js blends a `from` state into a `to` state while the bar moves. `gradient()` uses it for the colour.
+`tween()` lets you blend other values:
+
+```php
+ProgressBar::make('upload')->tween(from: ['width' => 2], to: ['width' => 10]);   // the stroke thickens as it fills
+```
+
+Two keys are applied to the stroke for you: `width` (the stroke width, in viewBox units) and `color` (hex or `rgb()`;
+colour names are not understood here). Any other key reaches the `step` event, so you can apply it yourself:
+
+```js
+FilamentProgressbar.get('upload').on('step', ({ state }) => {
+    document.querySelector('#glow').style.opacity = state.opacity
+})
+```
+
+Use the same keys in `from` and `to`. `tween()` is a shorthand for `rawOptions(['from' => ..., 'to' => ...])`, and it
+merges with the gradient, so both can be used together.
+
+## Your own `step` function
+
+A `configure` callback can set `options.step`. It runs after the package's own step, so the colour, width and text
+keep updating:
+
+```js
+FilamentProgressbar.configure((options) => {
+    options.step = (state, shape, attachment) => { /* every frame */ }
+})
+```
+
+Prefer the `step` event when you can: it needs no hook and works on a bar that is already on the page.
