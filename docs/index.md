@@ -35,6 +35,7 @@ mode included. A bar can be changed while the page is open, from PHP (Livewire) 
 - [Building a bar]({% link php-api.md %}): every option of the `ProgressBar` object.
 - [Where to use it]({% link integrations.md %}): entry, column, field, widget and Blade component.
 - [JavaScript API]({% link javascript-api.md %}): `FilamentProgressbar.get('id').animate(80)` and friends.
+- [Full control]({% link full-control.md %}): hooks and raw options for anything progressbar.js can do.
 - [Livewire control]({% link livewire.md %}): move a bar from your PHP component.
 - [Configuration]({% link configuration.md %}): defaults, presets, stroke widths and sizes.
 - [Development]({% link development.md %}): run the tests, rebuild the bundle.

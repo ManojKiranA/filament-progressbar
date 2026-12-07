@@ -25,6 +25,11 @@ All notable changes to this project are documented here. The format follows
 - `composer test` and CI run the PHP tests in parallel.
 
 ### Added
+- Full control over progressbar.js. `rawOptions([...])` merges plain data over the options handed to the library, on
+  `ProgressBar` and on entries, columns and fields, and in presets and `with()`. In JavaScript,
+  `FilamentProgressbar.configure((options, { id, shape }) => ...)` changes the options of every bar (or one bar,
+  `{ id }`) just before it is built, and `FilamentProgressbar.mounted((bar) => ...)` hands over each bar once it is
+  built. See the new "Full control" page of the documentation.
 - Documentation as a website: the pages in `docs/` are published with GitHub Pages by the new `pages` workflow when a
   release reaches `main`. The README links to them and now has credits and a license section.
 - A GitHub Actions workflow that tests PHP 8.2 to 8.4 against Filament 4 and 5, runs the JavaScript tests and checks
