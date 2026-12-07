@@ -40,6 +40,27 @@ bar.isDestroyed()             // true afterwards; every other method then does n
 Colours given to `update()` and `setColor()` must be CSS colours (`#dc2626`, `var(--danger-500)`). Filament colour names
 are resolved by PHP only.
 
+## Changing a bar with `update()`
+
+`update()` takes the same keys as the config PHP sends (see `ProgressBar::toArray()`), changes them, and rebuilds the
+bar where it is now. It returns the bar, so it chains.
+
+| Key | Effect |
+|---|---|
+| `min`, `max` | The range changes; the value stays and the fraction follows |
+| `value` | Moves the bar there, without animation (use `animate()` to animate) |
+| `shape`, `path` | The bar is rebuilt as the new shape |
+| `color`, `trailColor`, `fill`, `colors` (`{ from, to }` for a gradient) | New colours, as CSS colours |
+| `strokeWidth`, `trailWidth`, `svgStyle` | New stroke and SVG style |
+| `easing`, `duration`, `delay` | Used by the next animation |
+| `text` | `{ template, precision, ... }` adds or changes the text; `null` removes it |
+| `rawOptions` | **Replaces** the previous raw options; it is not merged with them |
+| `animateOnUpdate` | Takes effect at once |
+| `animateOnLoad`, `animateOnVisible`, `from` | No effect: they only matter when the bar first appears |
+| `id` | Ignored: a bar is registered under its id for good |
+
+Every rebuild runs the `configure` and `mounted` hooks again (see [Full control]({% link full-control.md %})).
+
 ## Events
 
 ```js
