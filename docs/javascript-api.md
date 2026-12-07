@@ -32,6 +32,9 @@ bar.update({ max: 500, color: '#dc2626', text: { template: '{value} MB' } })   /
 
 bar.value(); bar.fraction(); bar.id()
 bar.instance()                // the underlying progressbar.js object
+
+bar.destroy()                 // remove the bar and unregister it; safe to call twice
+bar.isDestroyed()             // true afterwards; every other method then does nothing
 ```
 
 Colours given to `update()` and `setColor()` must be CSS colours (`#dc2626`, `var(--danger-500)`). Filament colour names
@@ -46,7 +49,9 @@ bar.on('step', ({ value, fraction, state }) => { /* every animation frame; JavaS
 bar.off('change', handler)
 ```
 
-`step` is described on the [Full control]({% link full-control.md %}) page.
+`step` is described on the [Full control]({% link full-control.md %}) page. `destroy` fires once, just before a bar is
+removed, whether you called `destroy()` or Filament removed the element; it also bubbles through the DOM as
+`filament-progressbar:destroy`.
 
 The same events bubble through the DOM as `filament-progressbar:change` and `filament-progressbar:complete`, with
 `detail: { id, value }`. `change` fires on every move, not on first render.

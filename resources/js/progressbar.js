@@ -232,7 +232,17 @@ export default function progressBarComponent({ config, state = undefined }) {
             this.observeTheme()
         },
 
+        /**
+         * Removes the bar: Alpine calls this when the element goes away, and you may call it yourself
+         * (`FilamentProgressbar.get('id').destroy()`). Safe to call twice. Fires `destroy` once, first.
+         */
         destroy() {
+            if (isDestroyed) {
+                return this
+            }
+
+            this.emit('destroy', { id: config.id })
+
             isDestroyed = true
 
             // A re-render can register the new bar before the old one is destroyed:
@@ -246,6 +256,15 @@ export default function progressBarComponent({ config, state = undefined }) {
             visibilityObserver?.disconnect()
 
             this.unmount()
+
+            Object.keys(listeners).forEach((name) => delete listeners[name])
+
+            return this
+        },
+
+        /** True once the bar was destroyed; every method is then a no-op. */
+        isDestroyed() {
+            return isDestroyed
         },
 
         readValue() {
@@ -697,6 +716,10 @@ export default function progressBarComponent({ config, state = undefined }) {
          * `var(--danger-500)` here. The bar is rebuilt where it currently is.
          */
         update(changes = {}) {
+            if (isDestroyed) {
+                return this
+            }
+
             const { text, ...rest } = changes
 
             Object.assign(config, rest)

@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
 - `composer test` and CI run the PHP tests in parallel.
 
 ### Added
+- `bar.destroy()` and `bar.isDestroyed()` are now part of the JavaScript API, and a `destroy` event fires once just
+  before a bar is removed. Calling `destroy()` twice (you, then Filament) is safe, and the other methods do nothing
+  on a destroyed bar.
 - A `step` event, fired on every animation frame with `{ value, fraction, state }` (`bar.on('step', ...)`; JavaScript
   only), and `tween(from: [...], to: [...])` to blend extra values such as `width` along the bar. `width` and `color`
   are applied to the stroke; any other key reaches the `step` event. A `step` function set in a `configure` hook runs
