@@ -2,6 +2,22 @@
 
 Follows the owner's standards version 1.13 by reference (`C:/xampp/htdocs/ai-guidelines`), not synced.
 
+## 2026-12-07 — Licence stays MIT; third-party code is credited in THIRD-PARTY-NOTICES.md
+The package is MIT (`LICENSE`, `composer.json`), the same licence as Filament and the libraries it bundles, so there
+is no conflict and nothing to change. The bundle `resources/dist/components/progressbar.js` contains progressbar.js,
+shifty and lodash.merge, whose MIT licences require their notices to travel with the code; a one-line banner was not
+enough, so `THIRD-PARTY-NOTICES.md` carries them and the build banner points to it. shifty ships no licence file, only
+`"license": "MIT"` and its author, so it is credited from that without a year. The old `LICENSE` also had a notice for
+"Astryx" palettes in `resources/palettes/` and `resources/tokens/`; neither folder exists here, so the notice was
+removed as wrong. Open: the owner has not been asked whether a different licence is wanted.
+
+## 2026-12-07 — Documentation is a GitHub Pages site built from `docs/`
+Jekyll with the Just the Docs theme (pinned `v0.10.0`), built by `.github/workflows/pages.yml` with GitHub's own
+Jekyll action, no Node or Ruby toolchain to keep in the repository. It deploys on a push to `main` only, so docs go
+live with a release (a pull request `develop` to `main`, per the git guideline); pull requests only build it. The
+repository's Pages setting must be set to "GitHub Actions" once. The README stays the short version and links to the
+site.
+
 ## 2026-12-07 — Which standards apply to a package
 Checked each guideline against this package. **Followed:** git (branches, `--no-ff`, no trailer, `develop`), changelog,
 testing (Pest, parallel), the Filament "methods, not properties" check and the namespace check in `ArchitectureTest`,
@@ -58,4 +74,4 @@ through `develop`.
 CI will be GitHub Actions, running Pint, Pest and the build against Filament 4 and 5.
 
 ## Open questions
-- None.
+- Is MIT the licence you want for release? (It is the current one and matches Filament; nothing is blocked on it.)

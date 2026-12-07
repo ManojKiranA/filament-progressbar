@@ -18,7 +18,15 @@ All notable changes to this project are documented here. The format follows
   longer jumps to the end.
 - `{constructor}` and similar words in a text template are left as they are.
 
+### Changed
+- `LICENSE` no longer carries a third-party notice for palettes and design tokens that this package does not contain.
+  The code that is bundled (progressbar.js, shifty and lodash.merge, all MIT) is credited in the new
+  `THIRD-PARTY-NOTICES.md`, and the bundle's header points to it. The package itself stays MIT.
+- `composer test` and CI run the PHP tests in parallel.
+
 ### Added
+- Documentation as a website: the pages in `docs/` are published with GitHub Pages by the new `pages` workflow when a
+  release reaches `main`. The README links to them and now has credits and a license section.
 - A GitHub Actions workflow that tests PHP 8.2 to 8.4 against Filament 4 and 5, runs the JavaScript tests and checks
   the committed bundle. The README documents the new APIs.
 - A fluent JavaScript API. `FilamentProgressbar.get('id')` returns a bar whose methods chain:
