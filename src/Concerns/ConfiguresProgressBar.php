@@ -135,7 +135,10 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('trailWidth', [$width]);
     }
 
-    public function easing(ProgressBarEasing|string|Closure $easing): static
+    /**
+     * @param  ProgressBarEasing|string|array{0: float|int, 1: float|int, 2: float|int, 3: float|int}|Closure  $easing
+     */
+    public function easing(ProgressBarEasing|string|array|Closure $easing): static
     {
         return $this->recordProgressBarCall('easing', [$easing]);
     }

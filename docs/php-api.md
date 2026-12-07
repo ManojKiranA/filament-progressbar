@@ -54,7 +54,7 @@ in braces, `{constructor}` for example, is left as written.
 
 ### Motion
 
-`duration()` and `delay()` are in milliseconds. `delay(500)` makes every animation, the load animation included, wait
+`easing()` takes a name from `ProgressBarEasing`, a cubic bezier (`[0.4, 0, 0.2, 1]`) or a name you registered in JavaScript: see [Full control]({% link full-control.md %}#custom-easing). `duration()` and `delay()` are in milliseconds. `delay(500)` makes every animation, the load animation included, wait
 half a second before it starts. A delay only applies when the bar animates: with `duration(0)` the bar jumps at once.
 
 `animated(false)` is a master switch: it wins over `duration()`, `delay()`, `animateOnLoad()` and

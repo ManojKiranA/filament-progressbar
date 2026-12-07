@@ -135,3 +135,76 @@ describe('step event and tweened values', () => {
         expect(shape.path.getAttribute('stroke-width')).toBe('8')
     })
 })
+
+describe('custom easing', () => {
+    const removers = []
+
+    afterEach(() => {
+        removers.splice(0).forEach((remove) => remove())
+    })
+
+    const easingPassedTo = (animate) => animate.mock.calls[0][1].easing
+
+    it('turns a registered name into its function when the bar animates', () => {
+        const snap = (t) => t * t
+        removers.push(window.FilamentProgressbar.easing('snap', snap))
+
+        const { component } = mount({ duration: 100, easing: 'snap' })
+        const animate = spyOnAnimate(component)
+
+        component.animate(50)
+
+        expect(easingPassedTo(animate)).toBe(snap)
+    })
+
+    it('resolves a name given to a single animate() call', () => {
+        const snap = (t) => t * t
+        removers.push(window.FilamentProgressbar.easing('snap', snap))
+
+        const { component } = mount({ duration: 100 })
+        const animate = spyOnAnimate(component)
+
+        component.animate(50, { easing: 'snap' })
+
+        expect(easingPassedTo(animate)).toBe(snap)
+    })
+
+    it('sees a name registered after the bar was built', () => {
+        const { component } = mount({ duration: 100, easing: 'late' })
+        const animate = spyOnAnimate(component)
+        const late = (t) => t
+        removers.push(window.FilamentProgressbar.easing('late', late))
+
+        component.animate(50)
+
+        expect(easingPassedTo(animate)).toBe(late)
+    })
+
+    it('leaves built-in names, cubic beziers and functions alone', () => {
+        const { component } = mount({ duration: 100 })
+        const animate = spyOnAnimate(component)
+        const direct = (t) => t
+
+        component.animate(10, { easing: 'bounce' })
+        component.animate(20, { easing: [0.4, 0, 0.2, 1] })
+        component.animate(30, { easing: direct })
+
+        expect(animate.mock.calls.map((call) => call[1].easing)).toEqual(['bounce', [0.4, 0, 0.2, 1], direct])
+    })
+
+    it('forgets a name once removed', () => {
+        const remove = window.FilamentProgressbar.easing('gone', (t) => t)
+        const { component } = mount({ duration: 100, easing: 'gone' })
+        const animate = spyOnAnimate(component)
+
+        remove()
+        component.animate(50)
+
+        expect(easingPassedTo(animate)).toBe('gone')
+    })
+
+    it('refuses a missing name or function', () => {
+        expect(() => window.FilamentProgressbar.easing('', () => 1)).toThrow(TypeError)
+        expect(() => window.FilamentProgressbar.easing('x', 'not a function')).toThrow(TypeError)
+    })
+})

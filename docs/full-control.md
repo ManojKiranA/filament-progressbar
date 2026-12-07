@@ -114,3 +114,36 @@ FilamentProgressbar.configure((options) => {
 ```
 
 Prefer the `step` event when you can: it needs no hook and works on a bar that is already on the page.
+
+## Custom easing
+
+The built-in names (`ProgressBarEasing`, all 35 shifty formulas) cover most needs. There are three ways to go
+further.
+
+**A cubic bezier from PHP,** four numbers like a CSS `cubic-bezier()`:
+
+```php
+ProgressBar::make('upload')->easing([0.4, 0, 0.2, 1]);
+```
+
+In `with()` or a preset, wrap it once more, because a list there is spread as separate arguments:
+`'easing' => [[0.4, 0, 0.2, 1]]`.
+
+**A function registered by name in JavaScript,** then used by name from PHP or JavaScript:
+
+```js
+FilamentProgressbar.easing('snap', (t) => t * t * (3 - 2 * t))   // t is 0 to 1, return the eased 0 to 1
+```
+
+```php
+ProgressBar::make('upload')->easing('snap');
+```
+
+Register it before the bar animates. A name registered later is picked up by the next animation. A name that matches a
+built-in one replaces it, and `FilamentProgressbar.easing()` returns a function that removes the registration.
+
+**A function passed to one call,** JavaScript only:
+
+```js
+FilamentProgressbar.get('upload').animate(80, { easing: (t) => t * t })
+```

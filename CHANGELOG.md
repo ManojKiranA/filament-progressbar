@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
 - `composer test` and CI run the PHP tests in parallel.
 
 ### Added
+- Custom easing. `easing([0.4, 0, 0.2, 1])` takes a cubic bezier (also on the Livewire control), and
+  `FilamentProgressbar.easing('snap', (t) => ...)` registers a function under a name that PHP or JavaScript can then
+  use. A function can also be passed straight to `animate(80, { easing: fn })`.
 - `bar.destroy()` and `bar.isDestroyed()` are now part of the JavaScript API, and a `destroy` event fires once just
   before a bar is removed. Calling `destroy()` twice (you, then Filament) is safe, and the other methods do nothing
   on a destroyed bar.
