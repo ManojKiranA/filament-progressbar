@@ -23,9 +23,9 @@ trait ControlsProgressBars
         );
     }
 
-    public function animateProgressBar(string $id, float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null): void
+    public function animateProgressBar(string $id, float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null, ?int $delay = null): void
     {
-        $this->progressBar($id)->animate($value, $duration, $easing);
+        $this->progressBar($id)->animate($value, $duration, $easing, $delay);
     }
 
     public function setProgressBar(string $id, float|int $value): void

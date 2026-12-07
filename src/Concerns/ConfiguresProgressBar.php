@@ -145,6 +145,11 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('duration', [$milliseconds]);
     }
 
+    public function delay(int|Closure $milliseconds): static
+    {
+        return $this->recordProgressBarCall('delay', [$milliseconds]);
+    }
+
     public function animateOnLoad(bool|Closure $condition = true): static
     {
         return $this->recordProgressBarCall('animateOnLoad', [$condition]);

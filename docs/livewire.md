@@ -24,6 +24,9 @@ class ImportPage extends Page
 `progressBar($id)` returns a chainable control with `animate`, `set`, `reset`, `stop`, `pause`, `resume` and `text`. Each
 call is sent to the browser as an event, so the bar moves without a re-render.
 
+`animate($value, $duration, $easing, $delay)` takes milliseconds for the duration and the delay, and every argument
+after the value is optional: `->animate(90, delay: 500)` waits half a second and then uses the bar's own duration.
+
 The one-call helpers still work: `animateProgressBar('upload', 90)`, and also `set`, `reset`, `stop`, `pause`,
 `resume` and `setProgressBarText`.
 

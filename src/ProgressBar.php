@@ -53,6 +53,8 @@ class ProgressBar implements Htmlable
 
     protected ?int $duration = null;
 
+    protected ?int $delay = null;
+
     protected ?bool $animateOnLoad = null;
 
     protected ?bool $animateOnUpdate = null;
@@ -104,7 +106,7 @@ class ProgressBar implements Htmlable
     public const CONFIGURABLE = [
         'shape', 'line', 'circle', 'semiCircle', 'square', 'value', 'min', 'max', 'range', 'fractional',
         'startFrom', 'color', 'trailColor', 'fill', 'gradient', 'strokeWidth', 'trailWidth', 'easing',
-        'duration', 'animated', 'animateOnLoad', 'animateOnUpdate', 'animateOnVisible', 'text', 'withoutText',
+        'duration', 'delay', 'animated', 'animateOnLoad', 'animateOnUpdate', 'animateOnVisible', 'text', 'withoutText',
         'size', 'label', 'svgPath', 'rawOptions',
     ];
 
@@ -327,6 +329,16 @@ class ProgressBar implements Htmlable
         return $this;
     }
 
+    /**
+     * Milliseconds to wait before each animation starts (the load animation and every move). `0` is no wait.
+     */
+    public function delay(int $milliseconds): static
+    {
+        $this->delay = max(0, $milliseconds);
+
+        return $this;
+    }
+
     public function animateOnLoad(bool $condition = true): static
     {
         $this->animateOnLoad = $condition;
@@ -544,6 +556,7 @@ class ProgressBar implements Htmlable
                 ? $this->easing->value
                 : ($this->easing ?? ($defaults['easing'] ?? ProgressBarEasing::EaseInOutCubic->value)),
             'duration' => $this->animated === false ? 0 : ($this->duration ?? ($defaults['duration'] ?? 800)),
+            'delay' => $this->animated === false ? 0 : ($this->delay ?? ($defaults['delay'] ?? 0)),
             'animateOnLoad' => $this->animated === false ? false : ($this->animateOnLoad ?? ($defaults['animate_on_load'] ?? true)),
             'animateOnUpdate' => $this->animated === false ? false : ($this->animateOnUpdate ?? ($defaults['animate_on_update'] ?? true)),
             'animateOnVisible' => $this->animateOnVisible ?? ($defaults['animate_on_visible'] ?? true),

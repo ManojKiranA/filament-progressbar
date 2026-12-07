@@ -31,7 +31,8 @@ ProgressBar::make('upload')
 | Range and value | `range()` `fractional()` `startFrom()` |
 | Colour | `color()` `trailColor()` `fill()` `gradient()` |
 | Stroke | `strokeWidth()` `trailWidth()` |
-| Motion | `easing()` `duration()` `animated()` `animateOnLoad()` `animateOnUpdate()` `animateOnVisible()` |
+| Motion | `easing()` `duration()` `delay()` `animated()` `animateOnLoad()` `animateOnUpdate()` `animateOnVisible()` |
+| Escape hatch | `rawOptions()`: see [Full control]({% link full-control.md %}) |
 | Text | `text()` `withoutText()` |
 | Layout | `size()` `svgStyle()` |
 | Accessibility | `label()` sets the accessible name (`aria-label`) |
@@ -53,8 +54,11 @@ in braces, `{constructor}` for example, is left as written.
 
 ### Motion
 
-`animated(false)` is a master switch: it wins over `duration()`, `animateOnLoad()` and `animateOnUpdate()`, whatever
-order you call them in, and `animated(true)` turns animation back on.
+`duration()` and `delay()` are in milliseconds. `delay(500)` makes every animation, the load animation included, wait
+half a second before it starts. A delay only applies when the bar animates: with `duration(0)` the bar jumps at once.
+
+`animated(false)` is a master switch: it wins over `duration()`, `delay()`, `animateOnLoad()` and
+`animateOnUpdate()`, whatever order you call them in, and `animated(true)` turns animation back on.
 
 ## On entries, columns and fields
 
