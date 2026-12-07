@@ -198,6 +198,14 @@ trait ConfiguresProgressBar
         return $this->recordProgressBarCall('size', [$width, $height]);
     }
 
+    /**
+     * @param  array<string, mixed>|Closure  $options  Plain data merged over the progressbar.js options.
+     */
+    public function rawOptions(array|Closure $options): static
+    {
+        return $this->recordProgressBarCall('rawOptions', [$options]);
+    }
+
     public function barId(string|Closure $id): static
     {
         return $this->recordProgressBarCall('id', [$id]);

@@ -7,6 +7,50 @@ const CHANGE_EVENT = 'filament-progressbar:change'
 const registry = new Map()
 
 /**
+ * Hooks for full control: `configure` callbacks see (and may change) the progressbar.js options just
+ * before a bar is built; `mounted` callbacks get the bar right after. Registered through
+ * `FilamentProgressbar.configure()` / `.mounted()`.
+ */
+const hooks = { configure: [], mounted: [] }
+
+const hookApplies = (hook, id) => hook.id === null || hook.id === id
+
+const addHook = (type, callback, id) => {
+    const hook = { callback, id: id ?? null }
+
+    hooks[type].push(hook)
+
+    return () => {
+        hooks[type] = hooks[type].filter((existing) => existing !== hook)
+    }
+}
+
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** Deep-merges plain objects into `target` (arrays and other values replace). Never touches prototypes. */
+const mergeOptions = (target, source) => {
+    if (!isPlainObject(source)) {
+        return target
+    }
+
+    for (const [key, value] of Object.entries(source)) {
+        if (UNSAFE_KEYS.has(key)) {
+            continue
+        }
+
+        if (isPlainObject(value)) {
+            target[key] = mergeOptions(isPlainObject(target[key]) ? target[key] : {}, value)
+        } else {
+            target[key] = value
+        }
+    }
+
+    return target
+}
+
+/**
  * One shared observer + one shared event listener for the whole page, no
  * matter how many bars are rendered (tables can hold dozens).
  */
@@ -253,7 +297,34 @@ export default function progressBarComponent({ config, state = undefined }) {
 
             options.step = (stepState, shape) => this.onStep(stepState, shape, options)
 
-            return options
+            // PHP `rawOptions()`: plain JSON merged over everything above.
+            mergeOptions(options, config.rawOptions)
+
+            return this.applyConfigureHooks(options)
+        },
+
+        /** Lets `FilamentProgressbar.configure()` callbacks change the final options (or return new ones). */
+        applyConfigureHooks(options) {
+            let result = options
+
+            for (const hook of hooks.configure) {
+                if (!hookApplies(hook, config.id)) {
+                    continue
+                }
+
+                const returned = hook.callback(result, {
+                    id: config.id,
+                    shape: config.shape,
+                    config,
+                    container: this.$refs.container,
+                })
+
+                if (isPlainObject(returned)) {
+                    result = returned
+                }
+            }
+
+            return result
         },
 
         onStep(stepState, shape, options) {
@@ -280,13 +351,14 @@ export default function progressBarComponent({ config, state = undefined }) {
 
             if (config.shape === 'path') {
                 const parts = buildPathSvg(container, config, options)
+                const pathShape = { path: parts.path, value: () => currentFraction }
 
                 bar = new ProgressBar.Path(parts.path, {
                     easing: options.easing,
                     duration: options.duration,
                     from: options.from,
                     to: options.to,
-                    step: (stepState) => this.onStep(stepState, { path: parts.path, value: () => currentFraction }, options),
+                    step: (stepState) => options.step(stepState, pathShape, options.attachment),
                 })
 
                 bar.svg = parts.svg
@@ -324,6 +396,8 @@ export default function progressBarComponent({ config, state = undefined }) {
             currentFraction = initialFraction
             bar.set(initialFraction)
             this.renderText(initialFraction, null)
+
+            hooks.mounted.forEach((hook) => hookApplies(hook, config.id) && hook.callback(this))
         },
 
         unmount() {
@@ -686,6 +760,30 @@ window.FilamentProgressbar = {
     reset: (id) => whenReady(id).then((bar) => bar.reset()),
 
     dispatch: (detail) => window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail })),
+
+    /**
+     * Change the progressbar.js options of every bar (or of one: `{ id: 'upload' }`) just before it is built:
+     * `FilamentProgressbar.configure((options, { id, shape }) => { options.warnings = true })`.
+     * Mutate `options`, or return a new object to replace it. Runs again whenever a bar is rebuilt
+     * (theme switch, `update()`). Returns a function that removes the hook.
+     */
+    configure: (callback, { id = null } = {}) => addHook('configure', callback, id),
+
+    /**
+     * Run `callback(bar)` after a bar was built; `bar.instance()` is the raw progressbar.js object. Also runs
+     * at once for matching bars already on the page, and again when a bar is rebuilt. Returns a remover.
+     */
+    mounted: (callback, { id = null } = {}) => {
+        const remove = addHook('mounted', callback, id)
+
+        registry.forEach((existing, existingId) => {
+            if (hookApplies({ id }, existingId) && existing.instance()) {
+                callback(existing)
+            }
+        })
+
+        return remove
+    },
 }
 
 /**

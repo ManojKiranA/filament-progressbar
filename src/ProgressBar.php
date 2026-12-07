@@ -82,6 +82,9 @@ class ProgressBar implements Htmlable
     /** @var array<string, mixed> */
     protected array $extraAttributes = [];
 
+    /** @var array<string, mixed> */
+    protected array $rawOptions = [];
+
     final public function __construct(?string $id = null)
     {
         $this->id = $id ?? 'progressbar-'.Str::lower(Str::random(8));
@@ -102,7 +105,7 @@ class ProgressBar implements Htmlable
         'shape', 'line', 'circle', 'semiCircle', 'square', 'value', 'min', 'max', 'range', 'fractional',
         'startFrom', 'color', 'trailColor', 'fill', 'gradient', 'strokeWidth', 'trailWidth', 'easing',
         'duration', 'animated', 'animateOnLoad', 'animateOnUpdate', 'animateOnVisible', 'text', 'withoutText',
-        'size', 'label', 'svgPath',
+        'size', 'label', 'svgPath', 'rawOptions',
     ];
 
     /**
@@ -359,6 +362,21 @@ class ProgressBar implements Htmlable
     }
 
     /**
+     * Escape hatch: plain data merged over the options handed to progressbar.js (deep merge, later calls win),
+     * for anything this class has no method for, such as `['warnings' => true, 'text' => ['style' => [...]]]`.
+     * Only JSON-friendly values can travel; functions are added in JavaScript with
+     * `FilamentProgressbar.configure()`.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function rawOptions(array $options): static
+    {
+        $this->rawOptions = array_replace_recursive($this->rawOptions, $options);
+
+        return $this;
+    }
+
+    /**
      * Accessible name of the bar (`aria-label`).
      */
     public function label(?string $label): static
@@ -532,6 +550,7 @@ class ProgressBar implements Htmlable
             'svgStyle' => $this->svgStyle,
             'text' => $this->resolveText(),
             'path' => $this->path,
+            'rawOptions' => $this->rawOptions === [] ? null : $this->rawOptions,
         ];
     }
 
