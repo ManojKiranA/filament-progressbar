@@ -17,6 +17,7 @@ return [
         'min' => 0,
         'max' => 100,
         'duration' => 800,
+        'delay' => 0,
         'easing' => ProgressBarEasing::EaseInOutCubic->value,
         'color' => 'primary',
         'trail_color' => ['light' => 'var(--gray-200)', 'dark' => 'var(--gray-700)'],

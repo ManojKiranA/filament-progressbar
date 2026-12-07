@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
 - `composer test` and CI run the PHP tests in parallel.
 
 ### Added
+- A start delay for animations: `delay(500)` on a bar, `{ delay: 500 }` in `animate()` and `increment()`, and
+  `->animate(90, delay: 500)` on the Livewire control. The default is `defaults.delay` in the config (republish it to
+  see the new key). `animated(false)` still wins.
 - Full control over progressbar.js. `rawOptions([...])` merges plain data over the options handed to the library, on
   `ProgressBar` and on entries, columns and fields, and in presets and `with()`. In JavaScript,
   `FilamentProgressbar.configure((options, { id, shape }) => ...)` changes the options of every bar (or one bar,

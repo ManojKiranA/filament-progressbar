@@ -24,12 +24,16 @@ class ProgressBarControl
         protected Closure $dispatcher,
     ) {}
 
-    public function animate(float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null): static
+    /**
+     * @param  int|null  $delay  Milliseconds to wait before the animation starts.
+     */
+    public function animate(float|int $value, ?int $duration = null, ProgressBarEasing|string|null $easing = null, ?int $delay = null): static
     {
         return $this->send('animate', [
             'value' => $value,
             'duration' => $duration,
             'easing' => $easing instanceof ProgressBarEasing ? $easing->value : $easing,
+            ...($delay === null ? [] : ['delay' => max(0, $delay)]),
         ]);
     }
 

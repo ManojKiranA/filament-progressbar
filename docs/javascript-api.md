@@ -21,8 +21,8 @@ await FilamentProgressbar.get('upload').animate(100).when('complete')   // a Pro
 
 ```js
 bar.set(40)                   // jump to a value
-bar.animate(80, { duration: 1500 })
-bar.increment(10)             // and decrement(10)
+bar.animate(80, { duration: 1500, delay: 300, easing: 'bounce' })   // delay and duration in ms
+bar.increment(10)             // and decrement(10); they take the same options as animate()
 bar.reset()
 bar.stop(); bar.pause(); bar.resume()
 

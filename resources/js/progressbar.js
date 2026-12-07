@@ -270,6 +270,7 @@ export default function progressBarComponent({ config, state = undefined }) {
                 fill: resolveColor(probeParent, pickColor(config.fill)),
                 easing: config.easing,
                 duration: config.duration,
+                delay: config.delay ?? 0,
                 warnings: false,
             }
 
@@ -356,6 +357,7 @@ export default function progressBarComponent({ config, state = undefined }) {
                 bar = new ProgressBar.Path(parts.path, {
                     easing: options.easing,
                     duration: options.duration,
+                    delay: options.delay,
                     from: options.from,
                     to: options.to,
                     step: (stepState) => options.step(stepState, pathShape, options.attachment),
@@ -451,7 +453,7 @@ export default function progressBarComponent({ config, state = undefined }) {
         /**
          * Move the bar to `value` (expressed in the min..max range).
          */
-        goTo(value, { animate = true, duration = null, easing = null } = {}) {
+        goTo(value, { animate = true, duration = null, easing = null, delay = null } = {}) {
             if (!bar || isDestroyed) {
                 return
             }
@@ -477,6 +479,7 @@ export default function progressBarComponent({ config, state = undefined }) {
             const animationOptions = {
                 duration: duration ?? config.duration,
                 easing: easing ?? config.easing,
+                delay: delay ?? config.delay ?? 0,
             }
 
             currentFraction = fraction
@@ -566,13 +569,13 @@ export default function progressBarComponent({ config, state = undefined }) {
         },
 
         /** Runs one action sent from PHP (`ProgressBarControl`) or `FilamentProgressbar.dispatch()`. */
-        runAction({ action = 'animate', value, duration = null, easing = null, text = null }) {
+        runAction({ action = 'animate', value, duration = null, easing = null, delay = null, text = null }) {
             switch (action) {
                 case 'set':
                     this.set(value)
                     break
                 case 'animate':
-                    this.animate(value, { duration, easing })
+                    this.animate(value, { duration, easing, delay })
                     break
                 case 'reset':
                     this.reset()
@@ -597,9 +600,14 @@ export default function progressBarComponent({ config, state = undefined }) {
          * Every method that changes the bar returns the bar, so calls chain.
          */
 
-        /** Animate to `value` (in the min..max range). Options: `duration`, `easing`. */
+        /** Animate to `value` (in the min..max range). Options: `duration`, `easing`, `delay` (all in ms except easing). */
         animate(value, options = {}) {
-            this.goTo(value, { animate: true, duration: options.duration ?? null, easing: options.easing ?? null })
+            this.goTo(value, {
+                animate: true,
+                duration: options.duration ?? null,
+                easing: options.easing ?? null,
+                delay: options.delay ?? null,
+            })
 
             return this
         },

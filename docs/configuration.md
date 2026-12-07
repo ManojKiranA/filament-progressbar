@@ -15,7 +15,7 @@ It is `config/filament-progressbar.php`. A setting made fluently on a bar always
 
 | Key | What it sets |
 |---|---|
-| `defaults` | `min`, `max`, `duration`, `easing`, `color`, `trail_color`, and the three `animate_on_*` switches |
+| `defaults` | `min`, `max`, `duration`, `delay`, `easing`, `color`, `trail_color`, and the three `animate_on_*` switches |
 | `presets` | Named bundles of options |
 | `stroke_width` | Stroke width per shape, in SVG viewBox units (a line is 100 units wide) |
 | `size` | Container width and height per shape |
